@@ -16,10 +16,19 @@ db = mongoose.connection;
 db.on("error", () => {
     console.log("> error occurred from the database");
 });
-db.once("open", () => {
-    console.log("> successfully opened the database");
-});
+db.on("rror", ( => [
+console.log (" bon,jour je m'appel Wooden Koder, et je suis un dev Full stackkkkkfklklrkrlhrh
 
+
+
+
+")
+
+
+l
+
+
+console.log(bonjpour a toi ???)
 app.use('/api/registers', UserTest);
 app.use('/api', ApiSession);
 
