@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const Film = require('../model/film-model');
+const User = require('../model/user-model');
 const tmdb = require('../services/tmdb');
 const { requireAdmin } = require('../middleware/auth');
 
@@ -93,6 +94,9 @@ router.delete('/films/:id', requireAdmin, async (req, res) => {
   if (!film) {
     return res.status(404).json({ errorMessage: 'Film not found.' });
   }
+  // Remove the film from every user list.
+  const pull = Object.fromEntries(User.LISTS.map((list) => [list, film._id]));
+  await User.updateMany({}, { $pull: pull });
   return res.status(204).end();
 });
 
