@@ -1,27 +1,16 @@
-var express = require('express');
-var app = express();
-var cors = require('cors');
-var db = require('./db');
-var UserTest = require('./controller/UserController');
-var ApiSession = require('./controller/SessionController');
-const mongoose = require('mongoose');
+const express = require('express');
+const cors = require('cors');
 const bodyParser = require('body-parser');
+const config = require('./config');
+const UserController = require('./controller/UserController');
+const SessionController = require('./controller/SessionController');
 
+const app = express();
 
-app.use(cors({credentials: true}));
-
+app.use(cors({ origin: config.corsOrigin, credentials: true }));
 app.use(bodyParser.json());
 
-db = mongoose.connection;
-db.on("error", () => {
-    console.log("> error occurred from the database");
-});
-db.once("open", () => {
-    console.log("> successfully opened the database");
-});
-
-app.use('/api/registers', UserTest);
-app.use('/api', ApiSession);
-
+app.use('/api/registers', UserController);
+app.use('/api', SessionController);
 
 module.exports = app;

@@ -1,9 +1,23 @@
 const mongoose = require('mongoose');
+const config = require('./config');
 
-const connStr = 'mongodb://localhost:27017/NodeAngularFilm';
-mongoose.connect(connStr, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
+mongoose.connection.on('error', (err) => {
+  console.error('> error occurred from the database', err.message);
+});
+mongoose.connection.once('open', () => {
+  console.log('> successfully opened the database');
 });
 
-module.exports = mongoose;
+function connect(uri = config.mongodbUri) {
+  return mongoose.connect(uri, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+    useCreateIndex: true,
+  });
+}
+
+function disconnect() {
+  return mongoose.disconnect();
+}
+
+module.exports = { connect, disconnect, mongoose };
