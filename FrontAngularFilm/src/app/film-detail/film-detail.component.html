@@ -20,6 +20,15 @@
         @if (film.originalTitle && film.originalTitle !== film.title) {
           <p class="text-body-secondary">{{ film.originalTitle }}</p>
         }
+        <p class="user-rating">
+          @if (film.ratingCount) {
+            <span class="stars">★</span>
+            <strong>{{ film.ratingAverage | number: '1.1-1' }}/5</strong>
+            from {{ film.ratingCount }} {{ film.ratingCount === 1 ? 'rating' : 'ratings' }}
+          } @else {
+            <span class="text-body-secondary">Not rated yet</span>
+          }
+        </p>
         <p class="meta">
           @if (film.releaseDate) {
             <span>{{ film.releaseDate | date: 'longDate' }}</span>
@@ -80,6 +89,7 @@
             }
           </ul>
         }
+        <app-film-reviews [filmId]="film._id" (changed)="loadFilm()" />
       </div>
     </div>
   }

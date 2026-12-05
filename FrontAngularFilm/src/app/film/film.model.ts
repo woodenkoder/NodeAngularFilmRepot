@@ -19,6 +19,9 @@ export interface Film {
   directors: string[];
   tmdbRating?: number;
   tmdbVoteCount?: number;
+  /** Average of the users' ratings, from 1 to 5, or null without ratings. */
+  ratingAverage?: number | null;
+  ratingCount?: number;
 }
 
 /** A search result returned by GET /api/tmdb/search. */

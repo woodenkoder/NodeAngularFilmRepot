@@ -5,6 +5,7 @@ const { authenticate } = require('./middleware/auth');
 const AuthController = require('./controller/AuthController');
 const ListController = require('./controller/ListController');
 const FilmController = require('./controller/FilmController');
+const ReviewController = require('./controller/ReviewController');
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(authenticate);
 
 app.use('/api/auth', AuthController);
 app.use('/api/me', ListController);
+app.use('/api/films/:id/reviews', ReviewController);
 app.use('/api', FilmController);
 
 module.exports = app;

@@ -35,6 +35,29 @@ describe('FilmDetailComponent', () => {
     expect(text).toContain('Christopher Nolan');
     expect(text).toContain('Leonardo DiCaprio');
     expect(text).toContain('148 min');
+    expect(text).toContain('Not rated yet');
+    httpMock.expectOne(`/api/films/${inception._id}/reviews`).flush([]);
+  });
+
+  it('shows the average user rating and reloads it when a review changes', () => {
+    const fixture = TestBed.createComponent(FilmDetailComponent);
+    fixture.detectChanges();
+    httpMock
+      .expectOne(`/api/films/${inception._id}`)
+      .flush({ ...inception, ratingAverage: 4.5, ratingCount: 2 });
+    fixture.detectChanges();
+    httpMock.expectOne(`/api/films/${inception._id}/reviews`).flush([]);
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.user-rating')?.textContent).toContain('4.5/5');
+    expect(element.querySelector('.user-rating')?.textContent).toContain('from 2 ratings');
+
+    fixture.componentInstance.loadFilm();
+    httpMock
+      .expectOne(`/api/films/${inception._id}`)
+      .flush({ ...inception, ratingAverage: 3, ratingCount: 3 });
+    fixture.detectChanges();
+    expect(element.querySelector('.user-rating')?.textContent).toContain('3.0/5');
   });
 
   it('lets a logged-in user add the film to a list', () => {
