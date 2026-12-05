@@ -70,18 +70,18 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "FrontAngularFilm:build"
+            "buildTarget": "FrontAngularFilm:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "FrontAngularFilm:build:production"
+              "buildTarget": "FrontAngularFilm:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "FrontAngularFilm:build"
+            "buildTarget": "FrontAngularFilm:build"
           }
         },
         "test": {
