@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend (Node ${{ matrix.node-version }})
+    name: Back end (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     env:
       MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
@@ -41,3 +41,30 @@ jobs:
 
       - name: Test
         run: npm test
+
+  frontend:
+    name: Front end
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FrontAngularFilm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: FrontAngularFilm/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm run test:ci
