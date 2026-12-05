@@ -16,9 +16,21 @@ describe('FilmService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('lists the films', () => {
-    service.list().subscribe((films) => expect(films).toEqual([inception]));
-    httpMock.expectOne('/api/films').flush([inception]);
+  it('lists a page of films, leaving out the empty parameters', () => {
+    const page = { items: [inception], total: 1, page: 2, pageSize: 10, totalPages: 1 };
+    service
+      .list({ q: 'inc', genre: '', year: undefined, sort: 'year', page: 2, pageSize: 10 })
+      .subscribe((result) => expect(result).toEqual(page));
+    const req = httpMock.expectOne((r) => r.url === '/api/films');
+    expect(req.request.params.keys().sort()).toEqual(['page', 'pageSize', 'q', 'sort']);
+    expect(req.request.params.get('q')).toBe('inc');
+    expect(req.request.params.get('page')).toBe('2');
+    req.flush(page);
+  });
+
+  it('lists the genres', () => {
+    service.genres().subscribe((genres) => expect(genres).toEqual(['Action']));
+    httpMock.expectOne('/api/genres').flush(['Action']);
   });
 
   it('searches TMDB with the query and the year', () => {

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { FilmSettingsComponent } from './film-settings.component';
-import { inception } from '../film/film.fixtures';
+import { inception, pageOf } from '../film/film.fixtures';
 import { TmdbResult } from '../film/film.model';
 import { testProviders } from '../../testing/test-providers';
 
@@ -10,7 +10,13 @@ describe('FilmSettingsComponent', () => {
   let component: FilmSettingsComponent;
   let httpMock: HttpTestingController;
 
-  const result: TmdbResult = { tmdbId: 27205, title: 'Inception', releaseDate: '2010-07-15' };
+  const result: TmdbResult = {
+    tmdbId: 27205,
+    title: 'Inception',
+    releaseDate: '2010-07-15',
+    filmId: null,
+  };
+  const expectCatalogue = () => httpMock.expectOne((r) => r.url === '/api/films');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -21,7 +27,7 @@ describe('FilmSettingsComponent', () => {
     fixture = TestBed.createComponent(FilmSettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    httpMock.expectOne('/api/films').flush([]);
+    expectCatalogue().flush(pageOf([]));
   });
 
   afterEach(() => httpMock.verify());
@@ -41,10 +47,38 @@ describe('FilmSettingsComponent', () => {
     const req = httpMock.expectOne('/api/films/import');
     expect(req.request.body).toEqual({ tmdbId: 27205 });
     req.flush(inception);
-    httpMock.expectOne('/api/films').flush([inception]);
+    expectCatalogue().flush(pageOf([inception]));
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('In the catalogue');
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.results .badge')?.getAttribute('href')).toBe(
+      `/film/${inception._id}`,
+    );
+    expect(element.textContent).toContain('Catalogue (1)');
+  });
+
+  it('marks the results that are already in the catalogue', () => {
+    component.query = 'Inception';
+    component.search();
+    httpMock
+      .expectOne((r) => r.url === '/api/tmdb/search')
+      .flush([{ ...result, filmId: inception._id }]);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.results button')).toBeNull();
+    expect(element.querySelector('.results .badge')?.textContent).toContain('In the catalogue');
+  });
+
+  it('searches the catalogue from the first page, newest first', () => {
+    component.catalogueQuery = ' inc ';
+    component.searchCatalogue();
+
+    const req = expectCatalogue();
+    expect(req.request.params.get('q')).toBe('inc');
+    expect(req.request.params.get('sort')).toBe('added');
+    expect(req.request.params.get('page')).toBe('1');
+    req.flush(pageOf([inception]));
   });
 
   it('does not search with an empty title', () => {

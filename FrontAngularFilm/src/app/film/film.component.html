@@ -1,41 +1,135 @@
 <div class="pad-10">
   <h1 class="h3">Films</h1>
 
-  @if (loading()) {
-    <p>Loading…</p>
-  } @else if (error()) {
-    <div class="alert alert-danger">The films could not be loaded.</div>
-  } @else if (films().length === 0) {
-    <p class="empty">
-      The catalogue is empty. An admin can import films from the
-      <a routerLink="/film-settings">Film settings</a> page.
-    </p>
-  } @else {
-    <div class="film-grid">
-      @for (film of films(); track film._id) {
-        <a class="film-card" [routerLink]="['/film', film._id]">
-          @if (film.posterUrl) {
-            <img [src]="film.posterUrl" [alt]="'Poster of ' + film.title" loading="lazy" />
-          } @else {
-            <div class="no-poster">{{ film.title }}</div>
-          }
-          <div class="film-info">
-            <strong>{{ film.title }}</strong>
-            <span class="meta">
-              {{ film.year }}
-              @if (film.ratingCount) {
-                ·
-                <span title="Average user rating"
-                  >★ {{ film.ratingAverage | number: '1.1-1' }}/5</span
-                >
-              } @else if (film.tmdbRating) {
-                · <span title="TMDB rating">★ {{ film.tmdbRating | number: '1.1-1' }}/10</span>
-              }
-            </span>
-            <span class="genres">{{ film.genres.join(', ') }}</span>
-          </div>
-        </a>
-      }
+  <form class="filters" role="search" (submit)="$event.preventDefault()">
+    <div class="filter-search">
+      <label class="form-label" for="film-search">Search</label>
+      <input
+        id="film-search"
+        name="q"
+        class="form-control"
+        type="search"
+        placeholder="Title…"
+        [ngModel]="searchText"
+        (ngModelChange)="onSearch($event)"
+      />
     </div>
+    <div>
+      <label class="form-label" for="film-genre">Genre</label>
+      <select
+        id="film-genre"
+        name="genre"
+        class="form-select"
+        [ngModel]="query().genre ?? ''"
+        (ngModelChange)="update({ genre: $event })"
+      >
+        <option value="">All genres</option>
+        @for (genre of genres(); track genre) {
+          <option [value]="genre">{{ genre }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-year">
+      <label class="form-label" for="film-year">Year</label>
+      <input
+        id="film-year"
+        name="year"
+        class="form-control"
+        type="number"
+        min="1800"
+        max="2200"
+        [ngModel]="query().year ?? null"
+        (change)="update({ year: $any($event.target).valueAsNumber || undefined })"
+      />
+    </div>
+    <div>
+      <label class="form-label" for="film-rating">Rating</label>
+      <select
+        id="film-rating"
+        name="minRating"
+        class="form-select"
+        [ngModel]="query().minRating ?? 0"
+        (ngModelChange)="update({ minRating: +$event || undefined })"
+      >
+        <option [ngValue]="0">Any rating</option>
+        @for (rating of ratings; track rating) {
+          <option [ngValue]="rating">★ {{ rating }} and more</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="film-sort">Sort by</label>
+      <select
+        id="film-sort"
+        name="sort"
+        class="form-select"
+        [ngModel]="query().sort"
+        (ngModelChange)="update({ sort: $event })"
+      >
+        @for (sort of sorts; track sort.value) {
+          <option [ngValue]="sort.value">{{ sort.label }}</option>
+        }
+      </select>
+    </div>
+    @if (filtered) {
+      <button type="button" class="btn btn-outline-secondary" (click)="reset()">
+        Clear filters
+      </button>
+    }
+  </form>
+
+  @if (error()) {
+    <div class="alert alert-danger">The films could not be loaded.</div>
+  } @else if (page(); as page) {
+    @if (page.total === 0) {
+      @if (filtered) {
+        <p class="empty">No film matches these filters.</p>
+      } @else {
+        <p class="empty">
+          The catalogue is empty. An admin can import films from the
+          <a routerLink="/film-settings">Film settings</a> page.
+        </p>
+      }
+    } @else {
+      <p class="result-count text-body-secondary" aria-live="polite">
+        {{ page.total }} {{ page.total === 1 ? 'film' : 'films' }}
+      </p>
+      <div class="film-grid" [class.loading]="loading()">
+        @for (film of page.items; track film._id) {
+          <a class="film-card" [routerLink]="['/film', film._id]">
+            @if (film.posterUrl) {
+              <img [src]="film.posterUrl" [alt]="'Poster of ' + film.title" loading="lazy" />
+            } @else {
+              <div class="no-poster">{{ film.title }}</div>
+            }
+            <div class="film-info">
+              <strong>{{ film.title }}</strong>
+              <span class="meta">
+                {{ film.year }}
+                @if (film.ratingCount) {
+                  ·
+                  <span title="Average user rating"
+                    >★ {{ film.ratingAverage | number: '1.1-1' }}/5</span
+                  >
+                } @else if (film.tmdbRating) {
+                  · <span title="TMDB rating">★ {{ film.tmdbRating | number: '1.1-1' }}/10</span>
+                }
+              </span>
+              <span class="genres">{{ film.genres.join(', ') }}</span>
+            </div>
+          </a>
+        }
+      </div>
+      <mat-paginator
+        [length]="page.total"
+        [pageIndex]="page.page - 1"
+        [pageSize]="page.pageSize"
+        [pageSizeOptions]="pageSizes"
+        (page)="onPage($event)"
+        aria-label="Select a page of films"
+      />
+    }
+  } @else if (loading()) {
+    <p>Loading…</p>
   }
 </div>

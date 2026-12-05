@@ -50,3 +50,32 @@
   font-size: 0.85em;
   opacity: 0.75;
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filters > div {
+  flex: 0 1 180px;
+}
+
+.filters .filter-search {
+  flex: 1 1 220px;
+}
+
+.filters .filter-year {
+  flex-basis: 110px;
+}
+
+.film-grid.loading {
+  opacity: 0.6;
+}
+
+mat-paginator {
+  margin-top: 16px;
+  background: transparent;
+}

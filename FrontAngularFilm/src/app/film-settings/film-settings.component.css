@@ -29,3 +29,13 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+.catalogue-search {
+  display: flex;
+  gap: 8px;
+  max-width: 480px;
+}
+
+mat-paginator {
+  background: transparent;
+}

@@ -45,8 +45,10 @@
             }
             <p class="overview">{{ result.overview }}</p>
           </div>
-          @if (isImported(result)) {
-            <span class="badge text-bg-success">In the catalogue</span>
+          @if (result.filmId) {
+            <a class="badge text-bg-success" [routerLink]="['/film', result.filmId]"
+              >In the catalogue</a
+            >
           } @else {
             <button type="button" class="btn btn-outline-primary" (click)="importFilm(result)">
               Import
@@ -57,9 +59,21 @@
     </ul>
   }
 
-  <h2 class="h5 mt-4">Catalogue ({{ films().length }})</h2>
+  <h2 class="h5 mt-4">Catalogue ({{ catalogue()?.total ?? 0 }})</h2>
+  <form class="catalogue-search mb-2" role="search" (ngSubmit)="searchCatalogue()">
+    <label class="visually-hidden" for="catalogue-query">Search the catalogue</label>
+    <input
+      id="catalogue-query"
+      name="catalogueQuery"
+      class="form-control"
+      type="search"
+      placeholder="Search the catalogue…"
+      [(ngModel)]="catalogueQuery"
+    />
+    <button type="submit" class="btn btn-outline-secondary">Search</button>
+  </form>
   <ul class="list-group">
-    @for (film of films(); track film._id) {
+    @for (film of catalogue()?.items; track film._id) {
       <li class="list-group-item">
         <a class="flex-grow-1" [routerLink]="['/film', film._id]">{{ film.title }}</a>
         <span class="text-body-secondary me-2">{{ film.year }}</span>
@@ -71,4 +85,16 @@
       <li class="list-group-item">No film yet.</li>
     }
   </ul>
+  @if (catalogue(); as page) {
+    @if (page.totalPages > 1) {
+      <mat-paginator
+        [length]="page.total"
+        [pageIndex]="page.page - 1"
+        [pageSize]="page.pageSize"
+        [hidePageSize]="true"
+        (page)="onCataloguePage($event)"
+        aria-label="Select a page of the catalogue"
+      />
+    }
+  }
 </div>
