@@ -1,41 +1,35 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import {ToastrService} from "ngx-toastr";
-import {LoginService} from '../login/login.service';
-import {Subject} from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
+import { Subject } from 'rxjs';
+import { LoginService } from '../login/login.service';
 
-interface Balance {
-  balance: number
+export interface Balance {
+  balance: number;
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class SessionService {
+  private http = inject(HttpClient);
+  private loginService = inject(LoginService);
+  private toastr = inject(ToastrService);
 
+  accountBalance = new Subject<Balance | null>();
 
-  accountBalance: Subject<Balance | null>;
-
-  getAccountBalance() {
-    const req = this.http.get( `/api/balance`, {
-      withCredentials: true
-    });
-    req.subscribe((balance: Balance) => {
-      this.accountBalance.next(balance);
-    }, errorResp => {
-      if (errorResp.status === 403) {
-        // TODO: redirect to login
-      }
-      this.toastr.error(errorResp.error && errorResp.error.errorMessage ?
-        errorResp.error.errorMessage :  'Oops, something went wrong.');
+  constructor() {
+    this.loginService.loggedIn.subscribe(() => {
+      this.accountBalance.next(null);
     });
   }
 
-
-  constructor(private http: HttpClient,
-              private LoginService: LoginService,
-              private toastr: ToastrService) {
-    this.accountBalance = new Subject();
-    this.LoginService.loggedIn.subscribe(() => {
-      this.accountBalance.next(null);
+  getAccountBalance() {
+    this.http.get<Balance>(`/api/balance`, { withCredentials: true }).subscribe({
+      next: (balance) => {
+        this.accountBalance.next(balance);
+      },
+      error: (errorResp: HttpErrorResponse) => {
+        this.toastr.error(errorResp.error?.errorMessage ?? 'Oops, something went wrong.');
+      },
     });
   }
 }

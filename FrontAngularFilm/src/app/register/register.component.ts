@@ -1,14 +1,17 @@
-import { Component, OnInit } from '@angular/core';
-import {RegisterService} from './register.service';
-import {Register} from './register.interface';
+import { Component, inject } from '@angular/core';
+import { RegisterService } from './register.service';
+import { Register } from './register.interface';
+import { FormsModule } from '@angular/forms';
+import { ConfirmationPopoverModule } from 'angular-confirmation-popover';
 
 @Component({
-    selector: 'app-register',
-    templateUrl: './register.component.html',
-    styleUrls: ['./register.component.css'],
-    standalone: false
+  selector: 'app-register',
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.css'],
+  imports: [FormsModule, ConfirmationPopoverModule],
 })
-export class RegisterComponent implements OnInit {
+export class RegisterComponent {
+  private registerService = inject(RegisterService);
 
   register: Register = {
     id_user: null,
@@ -17,16 +20,10 @@ export class RegisterComponent implements OnInit {
     role: null,
     firstname: '',
     name: '',
-    email: ''
+    email: '',
   };
-
-  constructor(private registerService: RegisterService) { }
-
-  ngOnInit() {
-  }
 
   createUser(data: Register) {
     this.registerService.createUser(data);
   }
-
 }
