@@ -1,4 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
 import { SessionComponent } from './session.component';
 
@@ -6,11 +7,11 @@ describe('SessionComponent', () => {
   let component: SessionComponent;
   let fixture: ComponentFixture<SessionComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ SessionComponent ]
-    })
-    .compileComponents();
+      imports: [SessionComponent],
+      providers: testProviders,
+    }).compileComponents();
   }));
 
   beforeEach(() => {

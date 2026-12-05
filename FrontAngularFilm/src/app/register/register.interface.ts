@@ -1,10 +1,9 @@
 export interface Register {
-  id_user: Number;
-  username: String;
-  password: String;
-  role: Number;
-  firstname: String;
-  name: String;
-  email: String;
+  id_user: number | null;
+  username: string;
+  password: string;
+  role: number | null;
+  firstname: string;
+  name: string;
+  email: string;
 }
-

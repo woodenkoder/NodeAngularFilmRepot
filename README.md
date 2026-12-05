@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/woodenkoder/NodeAngularFilmRepot/actions/workflows/ci.yml/badge.svg)](https://github.com/woodenkoder/NodeAngularFilmRepot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org/)
+[![Angular](https://img.shields.io/badge/Angular-21-dd0031.svg)](https://angular.dev/)
 
 A full-stack starter for a **film catalogue** web application: a **Node.js / Express** REST API backed by **MongoDB**, and an **Angular** front end.
 
@@ -27,18 +28,17 @@ What the code does today:
 
 ## Tech stack
 
-| Layer     | Technologies                                                                     |
-| --------- | -------------------------------------------------------------------------------- |
-| Back end  | Node.js, Express 4, Mongoose 5, bcrypt, express-session, cors                    |
-| Database  | MongoDB                                                                          |
-| Front end | Angular 8, Angular Material, Bootstrap 4, ngx-toastr                             |
-| Tooling   | ESLint, Prettier, Jest, Supertest, mongodb-memory-server, Docker, GitHub Actions |
+| Layer     | Technologies                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------- |
+| Back end  | Node.js, Express 5, Mongoose 8, bcrypt, express-session, cors                                                     |
+| Database  | MongoDB                                                                                                           |
+| Front end | Angular 21 (standalone components), Angular Material 21, Bootstrap 5, ngx-toastr                                  |
+| Tooling   | ESLint, angular-eslint, Prettier, Jest, Supertest, mongodb-memory-server, Karma + Jasmine, Docker, GitHub Actions |
 
 ## Prerequisites
 
-- **Node.js 20 or later** for the back end (CI runs on Node 22 and 24). An `.nvmrc` is provided.
+- **Node.js 22 or later** (Node.js 24 LTS recommended; an `.nvmrc` is provided). The CI runs the back end on Node 22 and 24 and the front end on Node 24.
 - **MongoDB** running locally (the tests run against MongoDB 8.2), or Docker to start it with `docker compose`.
-- For the front end: **Node.js 10 or 12** (required by Angular CLI 8). The front end will be upgraded to a recent Angular version soon.
 
 ## Installation
 
@@ -81,13 +81,15 @@ npm start      # start the API on http://localhost:8000
 npm run dev    # start the API and restart it when files change
 ```
 
-On start-up the server prints the list of available endpoints.
-
 ### Front end
 
 ```bash
 cd FrontAngularFilm
-npm start      # ng serve on http://localhost:4200
+npm start        # ng serve on http://localhost:4200
+npm run build    # production build in FrontAngularFilm/dist/
+npm run lint     # angular-eslint
+npm test         # unit tests (Karma + Jasmine) in watch mode
+npm run test:ci  # unit tests once, in headless Chrome
 ```
 
 The Angular dev server proxies every `/api` request to `http://localhost:8000` (see [`FrontAngularFilm/proxy.conf.json`](FrontAngularFilm/proxy.conf.json)).
@@ -115,7 +117,9 @@ The API is then available on http://localhost:8000 and MongoDB on `localhost:270
 | `npm run format`       | Format the code with Prettier        |
 | `npm run format:check` | Check the formatting                 |
 
-The tests start an in-memory MongoDB with [mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server): no database needs to be running. The first run downloads a MongoDB binary.
+These scripts run at the root of the repository, for the back end. The front-end scripts are listed in the [Front end](#front-end) section.
+
+The API tests start an in-memory MongoDB with [mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server): no database needs to be running. The first run downloads a MongoDB binary.
 
 ## Project structure
 
@@ -133,12 +137,17 @@ The tests start an in-memory MongoDB with [mongodb-memory-server](https://github
 │   └── user-model.js         # User schema (bcrypt password hashing)
 ├── tests/                  # API tests (Jest + Supertest)
 ├── FrontAngularFilm/       # Angular front end
-│   └── src/app/
-│       ├── dashboard/        # Layout with side navigation
-│       ├── register/         # Registration form and service
-│       ├── login/            # Login form and service
-│       ├── session/          # Session service (role check)
-│       └── film/, film-settings/, user-settings/, user-dashboard/  # Placeholder pages
+│   └── src/
+│       ├── main.ts           # Bootstraps the standalone AppComponent
+│       ├── testing/          # Shared providers for unit tests
+│       └── app/
+│           ├── app.config.ts   # Application providers (router, HTTP, toastr)
+│           ├── app.routes.ts   # Routes
+│           ├── dashboard/      # Layout with side navigation
+│           ├── register/       # Registration form and service
+│           ├── login/          # Login form and service
+│           ├── session/        # Session service (role check)
+│           └── film/, film-settings/, user-settings/, user-dashboard/  # Placeholder pages
 ├── Dockerfile
 └── docker-compose.yml
 ```

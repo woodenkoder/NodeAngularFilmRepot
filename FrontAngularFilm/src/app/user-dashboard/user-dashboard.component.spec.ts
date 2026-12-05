@@ -1,4 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
 import { UserDashboardComponent } from './user-dashboard.component';
 
@@ -6,11 +7,11 @@ describe('UserDashboardComponent', () => {
   let component: UserDashboardComponent;
   let fixture: ComponentFixture<UserDashboardComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ UserDashboardComponent ]
-    })
-    .compileComponents();
+      imports: [UserDashboardComponent],
+      providers: testProviders,
+    }).compileComponents();
   }));
 
   beforeEach(() => {

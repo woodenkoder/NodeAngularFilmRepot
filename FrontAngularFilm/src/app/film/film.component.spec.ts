@@ -1,4 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
 import { FilmComponent } from './film.component';
 
@@ -6,11 +7,11 @@ describe('FilmComponent', () => {
   let component: FilmComponent;
   let fixture: ComponentFixture<FilmComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ FilmComponent ]
-    })
-    .compileComponents();
+      imports: [FilmComponent],
+      providers: testProviders,
+    }).compileComponents();
   }));
 
   beforeEach(() => {

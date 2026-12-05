@@ -10,7 +10,7 @@
     "url": "https://github.com/woodenkoder/NodeAngularFilmRepot.git"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node server.js",
@@ -22,14 +22,12 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "bcrypt": "^5.1.1",
-    "body-parser": "^1.20.9",
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
-    "express": "^4.22.3",
-    "express-list-endpoints": "^4.0.1",
+    "express": "^5.3.0",
     "express-session": "^1.19.0",
-    "mongoose": "^5.13.23",
+    "mongoose": "^8.24.12",
     "mongoose-type-email": "^1.1.2",
     "nodemailer": "^10.6.3"
   },

@@ -17,7 +17,7 @@ Thanks for your interest in contributing! This guide explains how to set up the 
    cd NodeAngularFilmRepot
    ```
 
-2. Install the back-end dependencies (Node.js 20 or later; run `nvm use` if you use nvm):
+2. Install the back-end dependencies (Node.js 22 or later, 24 LTS recommended; run `nvm use` if you use nvm):
 
    ```bash
    npm install
@@ -30,7 +30,7 @@ Thanks for your interest in contributing! This guide explains how to set up the 
    npm run dev
    ```
 
-4. Start the front end (see the [README](README.md#front-end) for the Node.js version it needs):
+4. Start the front end:
 
    ```bash
    cd FrontAngularFilm
@@ -40,15 +40,25 @@ Thanks for your interest in contributing! This guide explains how to set up the 
 
 ## Before you push
 
-Run these commands at the root of the repository. The CI runs them on every push and pull request:
+The CI runs these commands on every push and pull request.
+
+At the root of the repository (back end):
 
 ```bash
 npm run lint          # ESLint
-npm run format:check  # Prettier (run `npm run format` to fix)
+npm run format:check  # Prettier, back end and front end (run `npm run format` to fix)
 npm test              # Jest + Supertest, with an in-memory MongoDB
 ```
 
-Please add or update tests for any change to the API.
+In `FrontAngularFilm/` (front end):
+
+```bash
+npm run lint          # angular-eslint
+npm run build         # production build
+npm run test:ci       # Karma + Jasmine in headless Chrome
+```
+
+Please add or update tests for any change to the API or to the front end.
 
 ## Branches
 

@@ -1,61 +1,65 @@
-
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import {ToastrService} from "ngx-toastr";
-import {Router} from "@angular/router";
-import {Subject} from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { Login } from './login.interface';
 
-@Injectable()
+interface LoginResponse {
+  user: string;
+  role: number;
+}
+
+interface LoginStatus {
+  loggedIn: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
 export class LoginService {
-  loggedIn: Subject<boolean>;
-  adminIn: Subject<boolean>;
+  private http = inject(HttpClient);
+  private toastr = inject(ToastrService);
+  private router = inject(Router);
 
-  constructor(private http: HttpClient, private toastr: ToastrService, private router: Router) {
-    this.loggedIn = new Subject();
-    this.adminIn = new Subject();
+  loggedIn = new Subject<boolean>();
+  adminIn = new Subject<boolean>();
+
+  constructor() {
     this.getLogin();
   }
 
-  getUser(data) {
-    this.http.post(`/api/login`, data,{
-      withCredentials: true
-    })
-    .subscribe((res: any) => {
-        if(res.role === 1)
-        {
+  getUser(data: Login) {
+    this.http.post<LoginResponse>(`/api/login`, data, { withCredentials: true }).subscribe({
+      next: (res) => {
+        if (res.role === 1) {
           this.adminIn.next(true);
         }
-          this.loggedIn.next(true);
-          this.toastr.success('You have been logged with success.', 'Success');
-          this.router.navigateByUrl('/');
-        },
-        err => {
-          this.loggedIn.next(false);
-        //  this.adminIn.next(false);
-          console.log('Error occured:' , err);
-          this.toastr.error("Your username or password is incorrect", 'Error occured');
-        }
-      );
+        this.loggedIn.next(true);
+        this.toastr.success('You have been logged with success.', 'Success');
+        this.router.navigateByUrl('/');
+      },
+      error: (err) => {
+        this.loggedIn.next(false);
+        console.log('Error occured:', err);
+        this.toastr.error('Your username or password is incorrect', 'Error occured');
+      },
+    });
   }
 
   getLogin() {
-    this.http.get( `/api/login`,{
-        withCredentials: true
-      }
-    ).subscribe((res: any) => {
-      this.loggedIn.next(res.loggedIn);
-    }, (errorResp) => {
-      this.toastr.error('Oops, something went wrong getting the logged in status')
-    })
+    this.http.get<LoginStatus>(`/api/login`, { withCredentials: true }).subscribe({
+      next: (res) => {
+        this.loggedIn.next(res.loggedIn);
+      },
+      error: () => {
+        this.toastr.error('Oops, something went wrong getting the logged in status');
+      },
+    });
   }
 
   logout() {
-    this.http.post( `/api/logout`,{},{
-      withCredentials: true
-    })
-      .subscribe(() => {
+    this.http.post(`/api/logout`, {}, { withCredentials: true }).subscribe(() => {
       this.loggedIn.next(false);
       this.adminIn.next(false);
-      });
+    });
   }
 }

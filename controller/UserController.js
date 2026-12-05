@@ -5,28 +5,18 @@ const User = require('../model/user-model');
 /**
  * Register a new user.
  */
-router.post('/', (req, res) => {
-  User.findOne({ username: req.body.username }, (err, user) => {
-    if (err) {
-      return res.status(400).json(err);
-    }
-    if (user) {
+router.post('/', async (req, res) => {
+  const { username, password, name, firstname, email } = req.body ?? {};
+  try {
+    if (await User.exists({ username })) {
       return res.status(401).json({ errorMessage: 'Username already taken.' });
     }
-    const newUser = new User({
-      username: req.body.username,
-      password: req.body.password,
-      name: req.body.name,
-      firstname: req.body.firstname,
-      email: req.body.email,
-    });
-    newUser.save((saveErr) => {
-      if (saveErr) {
-        return res.status(400).json({ errorMessage: saveErr.message });
-      }
-      return res.status(201).json({ username: newUser.username });
-    });
-  });
+    const newUser = new User({ username, password, name, firstname, email });
+    await newUser.save();
+    return res.status(201).json({ username: newUser.username });
+  } catch (err) {
+    return res.status(400).json({ errorMessage: err.message });
+  }
 });
 
 module.exports = router;
