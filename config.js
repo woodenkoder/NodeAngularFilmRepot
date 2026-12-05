@@ -4,7 +4,8 @@ const config = {
   env: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 8000,
   mongodbUri: process.env.MONGODB_URI || 'mongodb://localhost:27017/NodeAngularFilm',
-  sessionSecret: process.env.SESSION_SECRET,
+  jwtSecret: process.env.JWT_SECRET,
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:4200',
   appUrl: process.env.APP_URL || 'http://localhost:4200',
   tmdb: {
@@ -22,13 +23,13 @@ const config = {
   },
 };
 
-if (!config.sessionSecret) {
+if (!config.jwtSecret) {
   if (config.env === 'production') {
-    throw new Error('SESSION_SECRET must be set in production.');
+    throw new Error('JWT_SECRET must be set in production.');
   }
-  config.sessionSecret = 'dev-only-insecure-secret';
+  config.jwtSecret = 'dev-only-insecure-secret';
   if (config.env !== 'test') {
-    console.warn('> SESSION_SECRET is not set: using an insecure development secret.');
+    console.warn('> JWT_SECRET is not set: using an insecure development secret.');
   }
 }
 

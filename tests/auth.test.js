@@ -1,5 +1,6 @@
-const { useTestDatabase } = require('./helpers');
+const { useTestDatabase, createUser } = require('./helpers');
 const request = require('supertest');
+const jwt = require('jsonwebtoken');
 const app = require('../app');
 const User = require('../model/user-model');
 
@@ -13,96 +14,100 @@ const alice = {
   email: 'alice@example.com',
 };
 
-describe('POST /api/registers', () => {
-  it('creates a user and stores a hashed password', async () => {
-    const res = await request(app).post('/api/registers').send(alice);
+describe('POST /api/auth/register', () => {
+  it('creates a user, hashes the password and returns a token', async () => {
+    const res = await request(app).post('/api/auth/register').send(alice).expect(201);
 
-    expect(res.status).toBe(201);
-    expect(res.body).toEqual({ username: 'alice' });
+    expect(res.body.user).toMatchObject({ username: 'alice', role: 0, email: 'alice@example.com' });
+    expect(res.body.user.password).toBeUndefined();
+    expect(jwt.decode(res.body.token)).toMatchObject({ username: 'alice', role: 0 });
 
     const saved = await User.findOne({ username: 'alice' });
-    expect(saved).not.toBeNull();
     expect(saved.password).not.toBe(alice.password);
   });
 
   it('rejects a username that is already taken', async () => {
-    await request(app).post('/api/registers').send(alice);
-    const res = await request(app).post('/api/registers').send(alice);
+    await request(app).post('/api/auth/register').send(alice).expect(201);
+    await request(app).post('/api/auth/register').send(alice).expect(409);
+  });
 
-    expect(res.status).toBe(401);
+  it('rejects a short password and a missing username', async () => {
+    await request(app)
+      .post('/api/auth/register')
+      .send({ ...alice, password: 'short' })
+      .expect(400);
+    await request(app)
+      .post('/api/auth/register')
+      .send({ ...alice, username: ' ' })
+      .expect(400);
   });
 
   it('rejects an invalid email', async () => {
-    const res = await request(app)
-      .post('/api/registers')
-      .send({ ...alice, email: 'not-an-email' });
+    await request(app)
+      .post('/api/auth/register')
+      .send({ ...alice, email: 'not-an-email' })
+      .expect(400);
+  });
 
-    expect(res.status).toBe(400);
+  it('cannot be used to create an admin', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ ...alice, role: 1 })
+      .expect(201);
+
+    expect(res.body.user.role).toBe(0);
   });
 });
 
-describe('session routes', () => {
+describe('POST /api/auth/login', () => {
   beforeEach(async () => {
-    await request(app).post('/api/registers').send(alice);
+    await request(app).post('/api/auth/register').send(alice);
   });
 
-  it('logs in with valid credentials', async () => {
+  it('returns a token with valid credentials', async () => {
     const res = await request(app)
-      .post('/api/login')
-      .send({ username: 'alice', password: alice.password });
+      .post('/api/auth/login')
+      .send({ username: 'alice', password: alice.password })
+      .expect(200);
 
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ user: 'alice', role: 0 });
+    expect(res.body.user.username).toBe('alice');
+    expect(res.body.token).toEqual(expect.any(String));
   });
 
-  it('refuses a wrong password', async () => {
-    const res = await request(app).post('/api/login').send({ username: 'alice', password: 'nope' });
-
-    expect(res.status).toBe(401);
+  it('refuses a wrong password and an unknown user', async () => {
+    await request(app)
+      .post('/api/auth/login')
+      .send({ username: 'alice', password: 'nope' })
+      .expect(401);
+    await request(app).post('/api/auth/login').send({ username: 'bob', password: 'x' }).expect(401);
   });
 
-  it('refuses an unknown user', async () => {
-    const res = await request(app).post('/api/login').send({ username: 'bob', password: 'x' });
+  it('requires a username and a password', async () => {
+    await request(app).post('/api/auth/login').send({}).expect(400);
+  });
+});
 
-    expect(res.status).toBe(401);
+describe('GET /api/auth/me', () => {
+  it('returns the current user', async () => {
+    const { auth } = await createUser({ username: 'bob' });
+
+    const res = await request(app).get('/api/auth/me').set('Authorization', auth).expect(200);
+
+    expect(res.body).toMatchObject({ username: 'bob', role: 0 });
+    expect(res.body.password).toBeUndefined();
   });
 
-  it('reports the logged-in status and logs out', async () => {
-    const agent = request.agent(app);
+  it('answers 401 without a token, with a bad token or an expired token', async () => {
+    const { user } = await createUser({ username: 'bob' });
+    const expired = jwt.sign(
+      { sub: user.id, exp: Math.floor(Date.now() / 1000) - 10 },
+      'test-secret',
+    );
+    const forged = jwt.sign({ sub: user.id, role: 1 }, 'another-secret');
 
-    expect((await agent.get('/api/login')).body).toEqual({ loggedIn: false });
-
-    await agent.post('/api/login').send({ username: 'alice', password: alice.password });
-    expect((await agent.get('/api/login')).body).toEqual({ loggedIn: true });
-
-    const logout = await agent.post('/api/logout');
-    expect(logout.status).toBe(200);
-    expect((await agent.get('/api/login')).body).toEqual({ loggedIn: false });
-  });
-
-  it('GET /api/balance requires a session', async () => {
-    const res = await request(app).get('/api/balance');
-
-    expect(res.status).toBe(403);
-    expect(res.body.errorMessage).toBe('You must be logged in.');
-  });
-
-  it('GET /api/balance denies non-admin users', async () => {
-    const agent = request.agent(app);
-    await agent.post('/api/login').send({ username: 'alice', password: alice.password });
-
-    const res = await agent.get('/api/balance');
-    expect(res.status).toBe(403);
-    expect(res.body.errorMessage).toBe('Access Denied.');
-  });
-
-  it('GET /api/balance authorizes admin users', async () => {
-    await User.updateOne({ username: 'alice' }, { role: 1 });
-    const agent = request.agent(app);
-    await agent.post('/api/login').send({ username: 'alice', password: alice.password });
-
-    const res = await agent.get('/api/balance');
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: 'Authorized' });
+    await request(app).get('/api/auth/me').expect(401);
+    await request(app).get('/api/auth/me').set('Authorization', 'Bearer garbage').expect(401);
+    await request(app).get('/api/auth/me').set('Authorization', `Bearer ${expired}`).expect(401);
+    await request(app).get('/api/auth/me').set('Authorization', `Bearer ${forged}`).expect(401);
   });
 });
