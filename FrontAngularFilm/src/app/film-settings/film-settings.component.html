@@ -1,1 +1,74 @@
-<p>film-settings works!</p>
+<div class="pad-10">
+  <h1 class="h3">Film settings</h1>
+
+  <h2 class="h5 mt-3">Import a film from TMDB</h2>
+  <form class="search-form" (ngSubmit)="search()">
+    <div>
+      <label class="form-label" for="query">Title</label>
+      <input
+        id="query"
+        name="query"
+        class="form-control"
+        type="search"
+        required
+        [(ngModel)]="query"
+      />
+    </div>
+    <div class="year">
+      <label class="form-label" for="year">Year (optional)</label>
+      <input
+        id="year"
+        name="year"
+        class="form-control"
+        type="number"
+        min="1874"
+        max="2100"
+        [(ngModel)]="year"
+      />
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="searching() || !query.trim()">
+      Search
+    </button>
+  </form>
+
+  @if (results().length) {
+    <ul class="list-group results mt-3">
+      @for (result of results(); track result.tmdbId) {
+        <li class="list-group-item">
+          @if (result.posterUrl) {
+            <img [src]="result.posterUrl" alt="" />
+          }
+          <div class="flex-grow-1">
+            <strong>{{ result.title }}</strong>
+            @if (result.releaseDate) {
+              ({{ result.releaseDate.slice(0, 4) }})
+            }
+            <p class="overview">{{ result.overview }}</p>
+          </div>
+          @if (isImported(result)) {
+            <span class="badge text-bg-success">In the catalogue</span>
+          } @else {
+            <button type="button" class="btn btn-outline-primary" (click)="importFilm(result)">
+              Import
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <h2 class="h5 mt-4">Catalogue ({{ films().length }})</h2>
+  <ul class="list-group">
+    @for (film of films(); track film._id) {
+      <li class="list-group-item">
+        <a class="flex-grow-1" [routerLink]="['/film', film._id]">{{ film.title }}</a>
+        <span class="text-body-secondary me-2">{{ film.year }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteFilm(film)">
+          Delete
+        </button>
+      </li>
+    } @empty {
+      <li class="list-group-item">No film yet.</li>
+    }
+  </ul>
+</div>

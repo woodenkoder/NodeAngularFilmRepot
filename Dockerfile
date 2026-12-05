@@ -8,7 +8,9 @@ RUN npm ci --omit=dev
 
 COPY config.js db.js app.js server.js ./
 COPY controller ./controller
+COPY middleware ./middleware
 COPY model ./model
+COPY services ./services
 
 EXPOSE 8000
 USER node

@@ -1,13 +1,9 @@
-process.env.NODE_ENV = 'test';
-process.env.SESSION_SECRET = 'test-secret';
-
+const { useTestDatabase } = require('./helpers');
 const request = require('supertest');
-const { MongoMemoryServer } = require('mongodb-memory-server');
-const db = require('../db');
 const app = require('../app');
 const User = require('../model/user-model');
 
-let mongo;
+useTestDatabase();
 
 const alice = {
   username: 'alice',
@@ -16,21 +12,6 @@ const alice = {
   firstname: 'Alice',
   email: 'alice@example.com',
 };
-
-beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await db.connect(mongo.getUri());
-  await User.init();
-});
-
-afterEach(async () => {
-  await User.deleteMany({});
-});
-
-afterAll(async () => {
-  await db.disconnect();
-  await mongo.stop();
-});
 
 describe('POST /api/registers', () => {
   it('creates a user and stores a hashed password', async () => {
