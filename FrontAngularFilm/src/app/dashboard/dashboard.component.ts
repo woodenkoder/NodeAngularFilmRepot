@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import {SessionService} from "../session/session.service";
 import {LoginService} from "../login/login.service";
-import {BnNgIdleService} from "bn-ng-idle";
 
 @Component({
   selector: 'app-dashboard',
@@ -19,11 +18,15 @@ export class DashboardComponent {
       shareReplay()
     );
   loggedIn;
+  adminIn;
   accountBalance;
   constructor(private breakpointObserver: BreakpointObserver,private loginService: LoginService,
               private SessionService: SessionService) {
     this.loginService.loggedIn.subscribe(loggedIn => {
       this.loggedIn = loggedIn;
+    });
+    this.loginService.adminIn.subscribe(adminIn => {
+      this.adminIn = adminIn;
     });
     this.SessionService.accountBalance.subscribe(balance => {
       this.accountBalance = balance;

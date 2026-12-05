@@ -28,7 +28,7 @@
       <div class="col-md-12 no-padding">
         <input name="name" id="name" #name="ngModel" [(ngModel)]="register.name" class="form-control" placeholder="" type="text" required />
         <div *ngIf="name.errors && (name.dirty || name.touched)" class="alert alert-danger">
-          <div [hidden]="!libelle.errors.required">
+          <div [hidden]="!name.errors.required">
             Name is required !
           </div>
         </div>
