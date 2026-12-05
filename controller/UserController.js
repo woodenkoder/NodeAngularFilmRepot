@@ -1,33 +1,32 @@
-var express = require('express');
-var router = express.Router();
-var bodyParser = require('body-parser');
-router.use(bodyParser.json());
-var User = require('../model/user-model');
+const express = require('express');
+const router = express.Router();
+const User = require('../model/user-model');
 
-
-router.post('/', function (req, res) {
-    var testUser = new User({
-        username: req.body.username,
-        password: req.body.password,
-        name: req.body.name,
-        firstname: req.body.firstname,
-         email: req.body.email
+/**
+ * Register a new user.
+ */
+router.post('/', (req, res) => {
+  User.findOne({ username: req.body.username }, (err, user) => {
+    if (err) {
+      return res.status(400).json(err);
+    }
+    if (user) {
+      return res.status(401).json({ errorMessage: 'Username already taken.' });
+    }
+    const newUser = new User({
+      username: req.body.username,
+      password: req.body.password,
+      name: req.body.name,
+      firstname: req.body.firstname,
+      email: req.body.email,
     });
-// save user to database
-    User.findOne({username: req.body.username}, function(err, user) {
-        if (err){
-            res.status(400).json(err)
-        }
-        else if (user == null){
-            testUser.save(function(err) {
-                if (err) throw err;
-            });
-            res.json(user);
-        }
-        else{
-            res.status(401).json(err)
-        }
+    newUser.save((saveErr) => {
+      if (saveErr) {
+        return res.status(400).json({ errorMessage: saveErr.message });
+      }
+      return res.status(201).json({ username: newUser.username });
     });
+  });
 });
 
 module.exports = router;
