@@ -1,4 +1,5 @@
 require('dotenv').config({ quiet: true });
+const path = require('node:path');
 
 const config = {
   env: process.env.NODE_ENV || 'development',
@@ -8,6 +9,10 @@ const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:4200',
   appUrl: process.env.APP_URL || 'http://localhost:4200',
+  // Folder of the Angular production build. When it exists, Express serves the front end too.
+  frontendDir:
+    process.env.FRONTEND_DIR ||
+    path.join(__dirname, 'FrontAngularFilm', 'dist', 'FrontAngularFilm', 'browser'),
   tmdb: {
     apiToken: process.env.TMDB_API_TOKEN,
     apiKey: process.env.TMDB_API_KEY,

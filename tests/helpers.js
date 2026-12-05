@@ -1,6 +1,8 @@
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret';
 process.env.TMDB_API_TOKEN = 'test-tmdb-token';
+// Do not serve a local front-end build in the tests, unless a test file chooses a folder.
+process.env.FRONTEND_DIR ??= require('node:path').join(__dirname, 'no-frontend');
 
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const mongoose = require('mongoose');
