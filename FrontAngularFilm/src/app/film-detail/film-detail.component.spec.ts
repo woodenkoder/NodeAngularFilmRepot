@@ -37,6 +37,36 @@ describe('FilmDetailComponent', () => {
     expect(text).toContain('148 min');
   });
 
+  it('lets a logged-in user add the film to a list', () => {
+    localStorage.setItem('filmrepo.token', 'jwt');
+    const fixture = TestBed.createComponent(FilmDetailComponent);
+    fixture.detectChanges();
+    httpMock.expectOne(`/api/films/${inception._id}`).flush(inception);
+    httpMock.expectOne('/api/me/lists').flush({ watchlist: [], favorites: [], watched: [] });
+    fixture.detectChanges();
+
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll('.list-buttons button');
+    expect(buttons.length).toBe(3);
+    (buttons[1] as HTMLButtonElement).click();
+    httpMock
+      .expectOne(`/api/me/lists/favorites/${inception._id}`)
+      .flush({ list: 'favorites', filmIds: [inception._id] });
+    fixture.detectChanges();
+
+    expect(buttons[1].textContent).toContain('♥ Favorite');
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+    localStorage.clear();
+  });
+
+  it('hides the list buttons from anonymous users', () => {
+    const fixture = TestBed.createComponent(FilmDetailComponent);
+    fixture.detectChanges();
+    httpMock.expectOne(`/api/films/${inception._id}`).flush(inception);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.list-buttons')).toBeNull();
+  });
+
   it('shows a message when the film does not exist', () => {
     const fixture = TestBed.createComponent(FilmDetailComponent);
     fixture.detectChanges();

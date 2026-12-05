@@ -1,7 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
 import { FilmService } from '../film/film.service';
+import { AuthService } from '../auth/auth.service';
+import { ListName, ListsService } from '../lists/lists.service';
 import { Film } from '../film/film.model';
 
 @Component({
@@ -13,6 +17,15 @@ import { Film } from '../film/film.model';
 export class FilmDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private filmService = inject(FilmService);
+  private toastr = inject(ToastrService);
+  readonly auth = inject(AuthService);
+  readonly lists = inject(ListsService);
+
+  readonly listButtons: { list: ListName; add: string; remove: string }[] = [
+    { list: 'watchlist', add: '+ Watchlist', remove: '✓ In my watchlist' },
+    { list: 'favorites', add: '♡ Favorite', remove: '♥ Favorite' },
+    { list: 'watched', add: 'Mark as watched', remove: '✓ Watched' },
+  ];
 
   film = signal<Film | null>(null);
   notFound = signal(false);
@@ -22,6 +35,16 @@ export class FilmDetailComponent implements OnInit {
     this.filmService.get(id).subscribe({
       next: (film) => this.film.set(film),
       error: () => this.notFound.set(true),
+    });
+    if (this.auth.token()) {
+      this.lists.load().subscribe();
+    }
+  }
+
+  toggle(list: ListName, film: Film) {
+    this.lists.toggle(list, film._id).subscribe({
+      error: (err: HttpErrorResponse) =>
+        this.toastr.error(err.error?.errorMessage ?? 'Could not update the list.', 'Error'),
     });
   }
 }
