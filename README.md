@@ -81,7 +81,6 @@ npm start      # start the API on http://localhost:8000
 npm run dev    # start the API and restart it when files change
 ```
 
-On start-up the server prints the list of available endpoints.
 
 ### Front end
 
