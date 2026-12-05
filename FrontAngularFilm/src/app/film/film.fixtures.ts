@@ -1,4 +1,4 @@
-import { Film } from './film.model';
+import { Film, Page } from './film.model';
 
 /** Film used by the unit tests. */
 export const inception: Film = {
@@ -17,3 +17,14 @@ export const inception: Film = {
   tmdbRating: 8.4,
   tmdbVoteCount: 36000,
 };
+
+/** Wrap films in a single page, as returned by GET /api/films. */
+export function pageOf(items: Film[], page = 1, pageSize = 24): Page<Film> {
+  return {
+    items,
+    total: items.length,
+    page,
+    pageSize,
+    totalPages: Math.ceil(items.length / pageSize),
+  };
+}

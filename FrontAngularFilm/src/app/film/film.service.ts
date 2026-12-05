@@ -1,14 +1,25 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Film, ImportFilmRequest, TmdbResult } from './film.model';
+import { Film, FilmQuery, ImportFilmRequest, Page, TmdbResult } from './film.model';
 
 @Injectable({ providedIn: 'root' })
 export class FilmService {
   private http = inject(HttpClient);
 
-  list(): Observable<Film[]> {
-    return this.http.get<Film[]>('/api/films');
+  /** Get a page of films. Empty parameters are left out. */
+  list(query: FilmQuery = {}): Observable<Page<Film>> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined && value !== null && value !== '') {
+        params = params.set(key, value);
+      }
+    }
+    return this.http.get<Page<Film>>('/api/films', { params });
+  }
+
+  genres(): Observable<string[]> {
+    return this.http.get<string[]>('/api/genres');
   }
 
   get(id: string): Observable<Film> {

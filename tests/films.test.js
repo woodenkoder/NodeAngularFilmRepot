@@ -87,7 +87,17 @@ describe('GET /api/tmdb/search', () => {
     const res = await agent.get('/api/tmdb/search?query=Inception').expect(200);
 
     expect(res.body).toHaveLength(1);
-    expect(res.body[0]).toMatchObject({ tmdbId: 27205, title: 'Inception' });
+    expect(res.body[0]).toMatchObject({ tmdbId: 27205, title: 'Inception', filmId: null });
+  });
+
+  it('tells which results are already in the catalogue', async () => {
+    mockTmdb({ '/search/movie': searchInception });
+    const film = await Film.create({ tmdbId: 27205, title: 'Inception' });
+    const agent = await loginAs(1);
+
+    const res = await agent.get('/api/tmdb/search?query=Inception').expect(200);
+
+    expect(res.body[0].filmId).toBe(film.id);
   });
 
   it('requires a query', async () => {
@@ -164,10 +174,11 @@ describe('films catalogue', () => {
     await Film.create({ tmdbId: 1, title: 'Amélie', year: 2001 });
   });
 
-  it('lists the films sorted by title', async () => {
+  it('lists the films sorted by title, one page at a time', async () => {
     const res = await request(app).get('/api/films').expect(200);
 
-    expect(res.body.map((film) => film.title)).toEqual(['Amélie', 'Inception']);
+    expect(res.body).toMatchObject({ total: 2, page: 1, pageSize: 20, totalPages: 1 });
+    expect(res.body.items.map((film) => film.title)).toEqual(['Amélie', 'Inception']);
   });
 
   it('returns one film', async () => {

@@ -33,10 +33,34 @@ export interface TmdbResult {
   overview?: string;
   posterUrl?: string;
   tmdbRating?: number;
+  /** Id of the film in the catalogue when it is already imported, otherwise null. */
+  filmId: string | null;
 }
 
 export interface ImportFilmRequest {
   tmdbId?: number;
   title?: string;
   year?: number;
+}
+
+export type FilmSort = 'title' | 'year' | 'rating' | 'added';
+
+/** Query parameters of GET /api/films. */
+export interface FilmQuery {
+  q?: string;
+  genre?: string;
+  year?: number;
+  minRating?: number;
+  sort?: FilmSort;
+  page?: number;
+  pageSize?: number;
+}
+
+/** A page of results, as returned by GET /api/films. */
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }
