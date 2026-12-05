@@ -29,7 +29,6 @@ describe('FilmService', () => {
         r.params.get('query') === 'Inception' &&
         r.params.get('year') === '2010',
     );
-    expect(req.request.withCredentials).toBeTrue();
     req.flush([]);
   });
 

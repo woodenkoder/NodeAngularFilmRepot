@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HttpTestingController } from '@angular/common/http/testing';
 import { DashboardComponent } from './dashboard.component';
+import { AuthService } from '../auth/auth.service';
 import { testProviders } from '../../testing/test-providers';
 
 describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
-  let httpMock: HttpTestingController;
+  let auth: AuthService;
 
   const links = () =>
-    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map((a) =>
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-nav-list a')).map((a) =>
       a.textContent?.trim(),
     );
 
@@ -17,29 +17,40 @@ describe('DashboardComponent', () => {
       imports: [DashboardComponent],
       providers: testProviders,
     }).compileComponents();
-
-    httpMock = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthService);
     fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
   });
-
-  afterEach(() => httpMock.verify());
 
   it('shows the register and login links when logged out', () => {
-    httpMock.expectOne('/api/login').flush({ loggedIn: false });
     fixture.detectChanges();
 
-    expect(links()).toContain('Register');
-    expect(links()).toContain('Login');
-    expect(links()).not.toContain('Dashboard');
+    expect(links()).toEqual(['Films', 'Register', 'Login']);
   });
 
-  it('shows the dashboard link and the logout button when logged in', () => {
-    httpMock.expectOne('/api/login').flush({ loggedIn: true });
+  it('shows the user links and the username when logged in', () => {
+    auth.user.set({ _id: '1', username: 'alice', role: 0 });
     fixture.detectChanges();
 
-    expect(links()).toContain('Dashboard');
-    expect(links()).not.toContain('Login');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Log Out');
+    expect(links()).toEqual(['Films', 'My lists']);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('alice');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Log out');
+  });
+
+  it('shows the admin links to admins', () => {
+    auth.user.set({ _id: '2', username: 'admin', role: 1 });
+    fixture.detectChanges();
+
+    expect(links()).toEqual(['Films', 'My lists', 'Film settings', 'User settings']);
+  });
+
+  it('logs out', () => {
+    auth.user.set({ _id: '1', username: 'alice', role: 0 });
+    fixture.detectChanges();
+
+    fixture.componentInstance.logout();
+    fixture.detectChanges();
+
+    expect(auth.loggedIn()).toBeFalse();
+    expect(links()).toContain('Login');
   });
 });
