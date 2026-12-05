@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
 import { RegisterComponent } from './register.component';
 
@@ -8,9 +9,9 @@ describe('RegisterComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ RegisterComponent ]
-    })
-    .compileComponents();
+      imports: [RegisterComponent],
+      providers: testProviders,
+    }).compileComponents();
   }));
 
   beforeEach(() => {

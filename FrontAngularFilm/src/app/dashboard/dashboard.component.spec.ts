@@ -1,40 +1,45 @@
-import { LayoutModule } from '@angular/cdk/layout';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { DashboardComponent } from './dashboard.component';
+import { testProviders } from '../../testing/test-providers';
 
 describe('DashboardComponent', () => {
-  let component: DashboardComponent;
   let fixture: ComponentFixture<DashboardComponent>;
+  let httpMock: HttpTestingController;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [DashboardComponent],
-      imports: [
-        NoopAnimationsModule,
-        LayoutModule,
-        MatButtonModule,
-        MatIconModule,
-        MatListModule,
-        MatSidenavModule,
-        MatToolbarModule,
-      ]
+  const links = () =>
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map((a) =>
+      a.textContent?.trim(),
+    );
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DashboardComponent],
+      providers: testProviders,
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
+    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(DashboardComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should compile', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => httpMock.verify());
+
+  it('shows the register and login links when logged out', () => {
+    httpMock.expectOne('/api/login').flush({ loggedIn: false });
+    fixture.detectChanges();
+
+    expect(links()).toContain('Register');
+    expect(links()).toContain('Login');
+    expect(links()).not.toContain('Dashboard');
+  });
+
+  it('shows the dashboard link and the logout button when logged in', () => {
+    httpMock.expectOne('/api/login').flush({ loggedIn: true });
+    fixture.detectChanges();
+
+    expect(links()).toContain('Dashboard');
+    expect(links()).not.toContain('Login');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Log Out');
   });
 });

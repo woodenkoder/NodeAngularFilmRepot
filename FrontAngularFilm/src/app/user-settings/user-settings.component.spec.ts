@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
 import { UserSettingsComponent } from './user-settings.component';
 
@@ -8,9 +9,9 @@ describe('UserSettingsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ UserSettingsComponent ]
-    })
-    .compileComponents();
+      imports: [UserSettingsComponent],
+      providers: testProviders,
+    }).compileComponents();
   }));
 
   beforeEach(() => {
