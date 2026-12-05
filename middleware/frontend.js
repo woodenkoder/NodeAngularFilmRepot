@@ -7,7 +7,7 @@ const NO_CACHE = /(\.html|\.webmanifest|^ngsw\.json|^ngsw-worker\.js|^safety-wor
 
 /**
  * Serve the Angular production build found in `dir`, if there is one:
- * the static files, and index.html for the other GET requests outside /api (client-side routes).
+ * the static files, and index.html for the other GET and HEAD requests outside /api (client-side routes).
  * Returns null when the folder has no index.html, e.g. when the front end is not built.
  */
 function serveFrontend(dir) {
@@ -27,7 +27,11 @@ function serveFrontend(dir) {
     }),
   );
   router.use((req, res, next) => {
-    if (req.method !== 'GET' || req.path === '/api' || req.path.startsWith('/api/')) {
+    if (
+      !['GET', 'HEAD'].includes(req.method) ||
+      req.path === '/api' ||
+      req.path.startsWith('/api/')
+    ) {
       return next();
     }
     res.setHeader('Cache-Control', 'no-cache');

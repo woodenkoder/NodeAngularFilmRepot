@@ -30,6 +30,7 @@ describe('front end served by Express', () => {
   it('answers client-side routes with index.html', async () => {
     const res = await request(app).get('/film/123?genre=Drama').expect(200);
     expect(res.text).toContain('<app-root>');
+    await request(app).head('/film/123').expect(200);
   });
 
   it('keeps answering the API routes', async () => {
