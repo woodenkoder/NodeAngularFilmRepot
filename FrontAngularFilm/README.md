@@ -1,27 +1,15 @@
 # FrontAngularFilm
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 8.3.20.
+Angular 21 front end of [NodeAngularFilmRepot](../README.md). It uses standalone components, Angular Material and Bootstrap 5, and talks to the Express API through the `/api` proxy defined in [`proxy.conf.json`](proxy.conf.json).
 
-## Development server
+Requires Node.js `^20.19`, `^22.12` or `>=24`.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+| Command           | Description                                                     |
+| ----------------- | --------------------------------------------------------------- |
+| `npm start`       | Dev server on http://localhost:4200 (proxies `/api` to :8000)   |
+| `npm run build`   | Production build in `dist/FrontAngularFilm/`                    |
+| `npm run lint`    | Lint TypeScript and templates with angular-eslint               |
+| `npm test`        | Unit tests (Karma + Jasmine) in watch mode                      |
+| `npm run test:ci` | Unit tests once in headless Chrome (set `CHROME_BIN` if needed) |
 
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
-
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+See the main [README](../README.md) and [CONTRIBUTING](../CONTRIBUTING.md) for the full setup.
