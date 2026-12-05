@@ -24,30 +24,22 @@ const authMiddleware = (req, res, next) => {
 /**
  * User log in.
  */
-router.post('/login', function (req, res) {
-  User.findOne({ username: req.body.username }, function (err, user) {
-    if (err) {
-      res.status(400).json(err);
-    } else if (user == null) {
-      res.status(401).json({ errorMessage: 'Invalid username or password.' });
-    } else {
-      user.comparePassword(req.body.password, function (err, isMatch) {
-        if (err) {
-          return res.status(500).json({ errorMessage: 'Could not check password.' });
-        }
-        if (!isMatch) {
-          res.status(401).json({ errorMessage: 'Invalid username or password.' });
-        } else {
-          req.session.user = req.body.username;
-          req.session.role = user.role;
-          res.status(200).send({
-            user: req.session.user,
-            role: req.session.role,
-          });
-        }
-      });
+router.post('/login', async (req, res) => {
+  const { username, password } = req.body ?? {};
+  try {
+    const user = await User.findOne({ username });
+    if (!user || !(await user.comparePassword(password ?? ''))) {
+      return res.status(401).json({ errorMessage: 'Invalid username or password.' });
     }
-  });
+    req.session.user = user.username;
+    req.session.role = user.role;
+    return res.status(200).send({
+      user: req.session.user,
+      role: req.session.role,
+    });
+  } catch {
+    return res.status(400).json({ errorMessage: 'Could not log in.' });
+  }
 });
 
 /**

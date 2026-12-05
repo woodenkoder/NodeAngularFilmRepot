@@ -9,11 +9,7 @@ mongoose.connection.once('open', () => {
 });
 
 function connect(uri = config.mongodbUri) {
-  return mongoose.connect(uri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    useCreateIndex: true,
-  });
+  return mongoose.connect(uri);
 }
 
 function disconnect() {
