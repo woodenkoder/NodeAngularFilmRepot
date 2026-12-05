@@ -1,0 +1,501 @@
+openapi: 3.0.3
+info:
+  title: NodeAngularFilmRepot API
+  version: 0.1.0
+  description: |
+    REST API of NodeAngularFilmRepot, a film catalogue built with Node.js, Express and MongoDB.
+
+    Routes that need a user send back `401` without a valid token. Get a token from
+    `POST /api/auth/register` or `POST /api/auth/login`, then click **Authorize** and paste it.
+    Admin routes answer `403` to regular users (`role: 0`).
+  license:
+    name: MIT
+    url: https://github.com/woodenkoder/NodeAngularFilmRepot/blob/master/LICENSE
+servers:
+  - url: /
+    description: This server
+tags:
+  - name: Auth
+    description: Registration and login
+  - name: Lists
+    description: Watchlist, favorites and watched films of the current user
+  - name: Films
+    description: Film catalogue
+  - name: Reviews
+    description: Ratings and reviews of a film
+  - name: TMDB
+    description: Import films from The Movie Database (admins)
+
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Create a user and log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, example: alice }
+                password: { type: string, minLength: 8, example: correct-horse }
+                name: { type: string }
+                firstname: { type: string }
+                email: { type: string, format: email }
+      responses:
+        '201':
+          description: The user is created and logged in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: The username is already taken.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, example: alice }
+                password: { type: string, example: correct-horse }
+      responses:
+        '200':
+          description: The user is logged in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Wrong username or password.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Get the current user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The current user.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/me/lists:
+    get:
+      tags: [Lists]
+      summary: Get the lists of the current user, with their films
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The three lists.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  watchlist: { type: array, items: { $ref: '#/components/schemas/Film' } }
+                  favorites: { type: array, items: { $ref: '#/components/schemas/Film' } }
+                  watched: { type: array, items: { $ref: '#/components/schemas/Film' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/me/lists/{list}/{filmId}:
+    parameters:
+      - { $ref: '#/components/parameters/List' }
+      - name: filmId
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      tags: [Lists]
+      summary: Add a film to a list
+      description: Adding a film that is already in the list has no effect.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/ListUpdated' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Lists]
+      summary: Remove a film from a list
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/ListUpdated' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/films:
+    get:
+      tags: [Films]
+      summary: List the films, one page at a time
+      parameters:
+        - name: q
+          in: query
+          description: Text searched in the title and the original title, ignoring case.
+          schema: { type: string }
+        - name: genre
+          in: query
+          schema: { type: string }
+          description: Exact genre, as listed by `GET /api/genres`.
+        - name: year
+          in: query
+          schema: { type: integer, minimum: 1800, maximum: 2200 }
+        - name: minRating
+          in: query
+          description: Minimum average user rating.
+          schema: { type: integer, minimum: 1, maximum: 5 }
+        - name: sort
+          in: query
+          description: >
+            `title` (A to Z), `year` (newest first), `rating` (best rated first)
+            or `added` (latest imported first).
+          schema: { type: string, enum: [title, year, rating, added], default: title }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: A page of films.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FilmPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/genres:
+    get:
+      tags: [Films]
+      summary: List the genres of the films in the catalogue
+      responses:
+        '200':
+          description: The genres, sorted by name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }
+                example: [Action, Drama, Science Fiction]
+
+  /api/films/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/FilmId' }
+    get:
+      tags: [Films]
+      summary: Get one film
+      responses:
+        '200':
+          description: The film.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Film' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Films]
+      summary: Delete a film (admins)
+      description: The film is also removed from every user list, and its reviews are deleted.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: The film is deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/films/import:
+    post:
+      tags: [TMDB]
+      summary: Import a film from TMDB (admins)
+      description: Give a TMDB id, or a title (and optionally a year) to import the first TMDB result.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tmdbId: { type: integer, example: 27205 }
+                title: { type: string, example: Inception }
+                year: { type: integer, example: 2010 }
+      responses:
+        '201':
+          description: The film is imported.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Film' }
+        '200':
+          description: The film was already in the catalogue.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Film' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '502': { $ref: '#/components/responses/TmdbError' }
+        '503': { $ref: '#/components/responses/TmdbNotConfigured' }
+
+  /api/tmdb/search:
+    get:
+      tags: [TMDB]
+      summary: Search films on TMDB (admins)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema: { type: string, example: Inception }
+        - name: year
+          in: query
+          schema: { type: integer, example: 2010 }
+      responses:
+        '200':
+          description: The TMDB results.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TmdbResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/TmdbError' }
+        '503': { $ref: '#/components/responses/TmdbNotConfigured' }
+
+  /api/films/{id}/reviews:
+    parameters:
+      - { $ref: '#/components/parameters/FilmId' }
+    get:
+      tags: [Reviews]
+      summary: List the reviews of a film, newest first
+      responses:
+        '200':
+          description: The reviews.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Review' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/films/{id}/reviews/me:
+    parameters:
+      - { $ref: '#/components/parameters/FilmId' }
+    put:
+      tags: [Reviews]
+      summary: Create or update the review of the current user
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5, example: 4 }
+                comment: { type: string, maxLength: 2000, example: Dreams within dreams. }
+      responses:
+        '201':
+          description: The review is created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        '200':
+          description: The review is updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/films/{id}/reviews/{reviewId}:
+    parameters:
+      - { $ref: '#/components/parameters/FilmId' }
+      - name: reviewId
+        in: path
+        required: true
+        schema: { type: string }
+    delete:
+      tags: [Reviews]
+      summary: Delete a review (its author or an admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: The review is deleted. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    FilmId:
+      name: id
+      in: path
+      required: true
+      description: Id of the film in the catalogue.
+      schema: { type: string, example: 64b000000000000000000001 }
+    List:
+      name: list
+      in: path
+      required: true
+      schema: { type: string, enum: [watchlist, favorites, watched] }
+
+  responses:
+    BadRequest:
+      description: Invalid request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Missing, invalid or expired token.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: The user is not allowed to do this.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ListUpdated:
+      description: The ids of the films in the list.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              list: { type: string, enum: [watchlist, favorites, watched] }
+              filmIds: { type: array, items: { type: string } }
+    TmdbError:
+      description: TMDB answered with an error.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TmdbNotConfigured:
+      description: No TMDB credentials are configured on the server.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        errorMessage: { type: string }
+
+    User:
+      type: object
+      properties:
+        _id: { type: string }
+        username: { type: string }
+        role: { type: integer, enum: [0, 1], description: '0 for users, 1 for admins.' }
+        name: { type: string }
+        firstname: { type: string }
+        email: { type: string }
+
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string, description: JWT to send in the Authorization header. }
+        user: { $ref: '#/components/schemas/User' }
+
+    CastMember:
+      type: object
+      properties:
+        name: { type: string }
+        character: { type: string }
+        profileUrl: { type: string }
+
+    Film:
+      type: object
+      properties:
+        _id: { type: string }
+        tmdbId: { type: integer }
+        title: { type: string }
+        originalTitle: { type: string }
+        overview: { type: string }
+        releaseDate: { type: string, format: date-time }
+        year: { type: integer }
+        runtime: { type: integer, description: Minutes. }
+        posterUrl: { type: string }
+        genres: { type: array, items: { type: string } }
+        cast: { type: array, items: { $ref: '#/components/schemas/CastMember' } }
+        directors: { type: array, items: { type: string } }
+        tmdbRating: { type: number, description: 'TMDB average, out of 10.' }
+        tmdbVoteCount: { type: integer }
+        ratingAverage:
+          type: number
+          nullable: true
+          description: Average user rating, from 1 to 5, or null without ratings.
+        ratingCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    FilmPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Film' } }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+        totalPages: { type: integer }
+
+    TmdbResult:
+      type: object
+      properties:
+        tmdbId: { type: integer }
+        title: { type: string }
+        originalTitle: { type: string }
+        releaseDate: { type: string }
+        overview: { type: string }
+        posterUrl: { type: string }
+        tmdbRating: { type: number }
+        filmId:
+          type: string
+          nullable: true
+          description: Id of the film in the catalogue when it is already imported.
+
+    Review:
+      type: object
+      properties:
+        _id: { type: string }
+        film: { type: string }
+        user:
+          type: object
+          properties:
+            _id: { type: string }
+            username: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
