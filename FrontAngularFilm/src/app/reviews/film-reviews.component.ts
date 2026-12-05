@@ -6,17 +6,21 @@ import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../auth/auth.service';
 import { ReviewService } from './review.service';
 import { Review } from './review.model';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../i18n/language.service';
 
 @Component({
   selector: 'app-film-reviews',
   templateUrl: './film-reviews.component.html',
   styleUrls: ['./film-reviews.component.css'],
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, TranslatePipe],
 })
 export class FilmReviewsComponent implements OnInit {
   private reviewService = inject(ReviewService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
   readonly auth = inject(AuthService);
+  readonly language = inject(LanguageService);
 
   /** Id of the film whose reviews are shown. */
   readonly filmId = input.required<string>();
@@ -56,7 +60,7 @@ export class FilmReviewsComponent implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.toastr.success('Your review has been saved.');
+          this.toastr.success(this.translate.instant('reviews.saved'));
           this.load();
           this.changed.emit();
         },
@@ -67,7 +71,7 @@ export class FilmReviewsComponent implements OnInit {
   remove(review: Review) {
     this.reviewService.delete(this.filmId(), review._id).subscribe({
       next: () => {
-        this.toastr.success('The review has been deleted.');
+        this.toastr.success(this.translate.instant('reviews.deleted'));
         this.load();
         this.changed.emit();
       },
@@ -81,6 +85,9 @@ export class FilmReviewsComponent implements OnInit {
 
   private fail(err: HttpErrorResponse) {
     this.saving.set(false);
-    this.toastr.error(err.error?.errorMessage ?? 'Something went wrong.', 'Error');
+    this.toastr.error(
+      err.error?.errorMessage ?? this.translate.instant('common.unexpectedError'),
+      this.translate.instant('common.error'),
+    );
   }
 }

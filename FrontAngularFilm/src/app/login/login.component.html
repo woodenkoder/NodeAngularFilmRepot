@@ -1,8 +1,8 @@
-<div class="pad-10">
-  <h1 class="h3">Log in</h1>
+<div class="pad-10 auth-page">
+  <h1 class="h3">{{ 'auth.loginTitle' | translate }}</h1>
   <form #loginForm="ngForm" (ngSubmit)="submit()">
-    <div class="col-md-6 mb-3">
-      <label class="form-label" for="username">Username</label>
+    <div class="mb-3">
+      <label class="form-label" for="username">{{ 'auth.username' | translate }}</label>
       <input
         name="username"
         id="username"
@@ -14,11 +14,11 @@
         required
       />
       @if (username.errors?.['required'] && (username.dirty || username.touched)) {
-        <div class="alert alert-danger">Username is required!</div>
+        <div class="invalid-feedback d-block">{{ 'auth.usernameRequired' | translate }}</div>
       }
     </div>
-    <div class="col-md-6 mb-3">
-      <label class="form-label" for="password">Password</label>
+    <div class="mb-3">
+      <label class="form-label" for="password">{{ 'auth.password' | translate }}</label>
       <input
         name="password"
         id="password"
@@ -30,12 +30,15 @@
         required
       />
       @if (password.errors?.['required'] && (password.dirty || password.touched)) {
-        <div class="alert alert-danger">Password is required!</div>
+        <div class="invalid-feedback d-block">{{ 'auth.passwordRequired' | translate }}</div>
       }
     </div>
     <button type="submit" class="btn btn-primary" [disabled]="!loginForm.valid || submitting()">
-      Sign in
+      {{ 'auth.signIn' | translate }}
     </button>
-    <p class="mt-3">No account yet? <a routerLink="/register">Register</a></p>
+    <p class="mt-3">
+      {{ 'auth.noAccount' | translate }}
+      <a routerLink="/register">{{ 'nav.register' | translate }}</a>
+    </p>
   </form>
 </div>

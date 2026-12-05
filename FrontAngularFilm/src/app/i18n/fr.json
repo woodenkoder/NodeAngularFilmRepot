@@ -1,0 +1,164 @@
+{
+  "app": {
+    "name": "NodeAngularFilm"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "error": "Erreur",
+    "success": "Succès",
+    "unexpectedError": "Oups, une erreur est survenue.",
+    "search": "Rechercher",
+    "delete": "Supprimer",
+    "minutes": "{{count}} min"
+  },
+  "nav": {
+    "menu": "Menu",
+    "toggleMenu": "Ouvrir ou fermer le menu",
+    "films": "Films",
+    "myLists": "Mes listes",
+    "filmSettings": "Gestion des films",
+    "userSettings": "Gestion des utilisateurs",
+    "logout": "Se déconnecter",
+    "register": "Créer un compte",
+    "login": "Se connecter",
+    "loggedOut": "Vous êtes déconnecté."
+  },
+  "theme": {
+    "toDark": "Passer en mode sombre",
+    "toLight": "Passer en mode clair"
+  },
+  "language": {
+    "label": "Langue"
+  },
+  "footer": {
+    "tmdb": "Données et images des films fournies par <a href=\"https://www.themoviedb.org/\" target=\"_blank\" rel=\"noopener\">TMDB</a>. Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB."
+  },
+  "auth": {
+    "loginTitle": "Connexion",
+    "registerTitle": "Créer un compte",
+    "username": "Nom d’utilisateur",
+    "password": "Mot de passe",
+    "name": "Nom",
+    "firstname": "Prénom",
+    "email": "E-mail",
+    "signIn": "Se connecter",
+    "register": "Créer mon compte",
+    "noAccount": "Pas encore de compte ?",
+    "usernameRequired": "Le nom d’utilisateur est obligatoire.",
+    "passwordRequired": "Le mot de passe est obligatoire.",
+    "passwordTooShort": "Le mot de passe doit contenir au moins {{count}} caractères.",
+    "nameRequired": "Le nom est obligatoire.",
+    "firstnameRequired": "Le prénom est obligatoire.",
+    "emailRequired": "L’e-mail est obligatoire.",
+    "emailInvalid": "Cette adresse e-mail n’est pas valide.",
+    "welcome": "Bon retour, {{username}} !",
+    "loggedIn": "Connecté",
+    "registered": "Votre compte a bien été créé.",
+    "loginFailed": "Connexion impossible.",
+    "registerFailed": "Création du compte impossible."
+  },
+  "films": {
+    "title": "Films",
+    "searchPlaceholder": "Titre…",
+    "genre": "Genre",
+    "allGenres": "Tous les genres",
+    "year": "Année",
+    "rating": "Note",
+    "anyRating": "Toutes les notes",
+    "minRating": "★ {{rating}} et plus",
+    "sortBy": "Trier par",
+    "sort": {
+      "title": "Titre",
+      "year": "Plus récents",
+      "rating": "Mieux notés",
+      "added": "Ajoutés récemment"
+    },
+    "clearFilters": "Effacer les filtres",
+    "loadError": "Impossible de charger les films.",
+    "noMatch": "Aucun film ne correspond à ces filtres.",
+    "emptyCatalogue": "Le catalogue est vide. Un administrateur peut importer des films depuis cette page :",
+    "countOne": "1 film",
+    "countMany": "{{count}} films",
+    "poster": "Affiche de {{title}}",
+    "userRating": "Note moyenne des utilisateurs",
+    "tmdbRating": "Note TMDB",
+    "pages": "Choisir une page de films"
+  },
+  "detail": {
+    "back": "← Retour aux films",
+    "notFound": "Ce film n’existe pas.",
+    "ratingFromOne": "sur 1 note",
+    "ratingFromMany": "sur {{count}} notes",
+    "notRated": "Pas encore noté",
+    "tmdbVotes": "★ {{rating}}/10 sur TMDB ({{count}} votes)",
+    "director": "Réalisation :",
+    "synopsis": "Synopsis",
+    "cast": "Distribution",
+    "as": "dans le rôle de {{character}}",
+    "listError": "Impossible de mettre à jour la liste.",
+    "lists": {
+      "watchlist": {
+        "add": "+ À voir",
+        "remove": "✓ Dans ma liste à voir"
+      },
+      "favorites": {
+        "add": "♡ Favori",
+        "remove": "♥ Favori"
+      },
+      "watched": {
+        "add": "Marquer comme vu",
+        "remove": "✓ Déjà vu"
+      }
+    }
+  },
+  "lists": {
+    "title": "Mes listes",
+    "watchlist": "À voir",
+    "favorites": "Favoris",
+    "watched": "Déjà vus",
+    "empty": "Aucun film pour l’instant. Ajoutez des films depuis leur page."
+  },
+  "reviews": {
+    "title": "Avis",
+    "yourRating": "Votre note",
+    "rate": "Notez ce film",
+    "star": "{{count}} étoile",
+    "stars": "{{count}} étoiles",
+    "outOf5": "{{rating}} étoiles sur 5",
+    "comment": "Commentaire (facultatif)",
+    "update": "Modifier mon avis",
+    "publish": "Publier mon avis",
+    "logIn": "Connectez-vous pour noter ce film et écrire un avis.",
+    "none": "Aucun avis pour l’instant.",
+    "saved": "Votre avis a été enregistré.",
+    "deleted": "L’avis a été supprimé."
+  },
+  "settings": {
+    "title": "Gestion des films",
+    "import": "Importer un film depuis TMDB",
+    "filmTitle": "Titre",
+    "yearOptional": "Année (facultatif)",
+    "inCatalogue": "Dans le catalogue",
+    "importButton": "Importer",
+    "catalogue": "Catalogue ({{count}})",
+    "searchCatalogue": "Rechercher dans le catalogue",
+    "searchCataloguePlaceholder": "Rechercher dans le catalogue…",
+    "noFilm": "Aucun film pour l’instant.",
+    "pages": "Choisir une page du catalogue",
+    "notFoundOnTmdb": "Aucun film trouvé sur TMDB.",
+    "imported": "Film importé",
+    "importedMessage": "« {{title}} » est dans le catalogue.",
+    "removed": "« {{title}} » a été supprimé."
+  },
+  "userSettings": {
+    "placeholder": "La gestion des utilisateurs arrive bientôt."
+  },
+  "paginator": {
+    "itemsPerPage": "Éléments par page :",
+    "nextPage": "Page suivante",
+    "previousPage": "Page précédente",
+    "firstPage": "Première page",
+    "lastPage": "Dernière page",
+    "range": "{{start}} – {{end}} sur {{length}}"
+  }
+}

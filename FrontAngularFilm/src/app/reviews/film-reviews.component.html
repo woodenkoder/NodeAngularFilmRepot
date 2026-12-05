@@ -1,10 +1,12 @@
 <section class="reviews" aria-labelledby="reviews-title">
-  <h2 id="reviews-title" class="h5">Reviews</h2>
+  <h2 id="reviews-title" class="h5">{{ 'reviews.title' | translate }}</h2>
 
   @if (auth.loggedIn()) {
     <form class="review-form mb-3" (ngSubmit)="save()">
       <fieldset class="star-input">
-        <legend class="form-label">{{ myReview() ? 'Your rating' : 'Rate this film' }}</legend>
+        <legend class="form-label">
+          {{ (myReview() ? 'reviews.yourRating' : 'reviews.rate') | translate }}
+        </legend>
         @for (star of stars; track star) {
           <input
             type="radio"
@@ -15,11 +17,13 @@
             [(ngModel)]="rating"
           />
           <label [for]="'star-' + star" [class.on]="star <= rating">
-            ★<span class="visually-hidden">{{ star }} {{ star === 1 ? 'star' : 'stars' }}</span>
+            ★<span class="visually-hidden">{{
+              (star === 1 ? 'reviews.star' : 'reviews.stars') | translate: { count: star }
+            }}</span>
           </label>
         }
       </fieldset>
-      <label for="review-comment" class="form-label">Comment (optional)</label>
+      <label for="review-comment" class="form-label">{{ 'reviews.comment' | translate }}</label>
       <textarea
         id="review-comment"
         class="form-control mb-2"
@@ -29,24 +33,29 @@
         [(ngModel)]="comment"
       ></textarea>
       <button type="submit" class="btn btn-primary btn-sm" [disabled]="!rating || saving()">
-        {{ myReview() ? 'Update my review' : 'Publish my review' }}
+        {{ (myReview() ? 'reviews.update' : 'reviews.publish') | translate }}
       </button>
     </form>
   } @else {
-    <p class="text-body-secondary">Log in to rate this film and write a review.</p>
+    <p class="text-body-secondary">{{ 'reviews.logIn' | translate }}</p>
   }
 
   @for (review of reviews(); track review._id) {
     <article class="review">
       <header>
         <strong>{{ review.user.username }}</strong>
-        <span class="stars" [attr.aria-label]="review.rating + ' out of 5 stars'">
+        <span
+          class="stars"
+          [attr.aria-label]="'reviews.outOf5' | translate: { rating: review.rating }"
+        >
           {{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }}
         </span>
-        <small class="text-body-secondary">{{ review.updatedAt | date: 'mediumDate' }}</small>
+        <small class="text-body-secondary">{{
+          review.updatedAt | date: 'mediumDate' : undefined : language.current()
+        }}</small>
         @if (canDelete(review)) {
           <button type="button" class="btn btn-link btn-sm text-danger" (click)="remove(review)">
-            Delete
+            {{ 'common.delete' | translate }}
           </button>
         }
       </header>
@@ -55,6 +64,6 @@
       }
     </article>
   } @empty {
-    <p class="empty">No review yet.</p>
+    <p class="empty">{{ 'reviews.none' | translate }}</p>
   }
 </section>

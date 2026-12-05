@@ -1,14 +1,18 @@
 <div class="pad-10">
-  <a routerLink="/film">← Back to the films</a>
+  <a routerLink="/film">{{ 'detail.back' | translate }}</a>
 
   @if (notFound()) {
-    <div class="alert alert-warning mt-3">This film does not exist.</div>
+    <div class="alert alert-warning mt-3">{{ 'detail.notFound' | translate }}</div>
   }
 
   @if (film(); as film) {
     <div class="film-detail mt-3">
       @if (film.posterUrl) {
-        <img class="poster" [src]="film.posterUrl" [alt]="'Poster of ' + film.title" />
+        <img
+          class="poster"
+          [src]="film.posterUrl"
+          [alt]="'films.poster' | translate: { title: film.title }"
+        />
       }
       <div class="content">
         <h1 class="h2">
@@ -23,41 +27,46 @@
         <p class="user-rating">
           @if (film.ratingCount) {
             <span class="stars">★</span>
-            <strong>{{ film.ratingAverage | number: '1.1-1' }}/5</strong>
-            from {{ film.ratingCount }} {{ film.ratingCount === 1 ? 'rating' : 'ratings' }}
+            <strong>{{ film.ratingAverage | number: '1.1-1' : language.current() }}/5</strong>
+            {{
+              (film.ratingCount === 1 ? 'detail.ratingFromOne' : 'detail.ratingFromMany')
+                | translate: { count: film.ratingCount }
+            }}
           } @else {
-            <span class="text-body-secondary">Not rated yet</span>
+            <span class="text-body-secondary">{{ 'detail.notRated' | translate }}</span>
           }
         </p>
         <p class="meta">
           @if (film.releaseDate) {
-            <span>{{ film.releaseDate | date: 'longDate' }}</span>
+            <span>{{ film.releaseDate | date: 'longDate' : undefined : language.current() }}</span>
           }
           @if (film.runtime) {
-            <span>{{ film.runtime }} min</span>
+            <span>{{ 'common.minutes' | translate: { count: film.runtime } }}</span>
           }
           @if (film.tmdbRating) {
-            <span
-              >★ {{ film.tmdbRating | number: '1.1-1' }}/10 on TMDB ({{
-                film.tmdbVoteCount
-              }}
-              votes)</span
-            >
+            <span>{{
+              'detail.tmdbVotes'
+                | translate
+                  : {
+                      rating: (film.tmdbRating | number: '1.1-1' : language.current()),
+                      count: (film.tmdbVoteCount | number: '1.0-0' : language.current()),
+                    }
+            }}</span>
           }
         </p>
         @if (auth.token()) {
           <div class="list-buttons mb-3">
-            @for (button of listButtons; track button.list) {
-              @let inList = lists.contains(button.list, film._id);
+            @for (list of listNames; track list) {
+              @let inList = lists.contains(list, film._id);
               <button
                 type="button"
                 class="btn btn-sm"
                 [class.btn-primary]="inList"
                 [class.btn-outline-primary]="!inList"
                 [attr.aria-pressed]="inList"
-                (click)="toggle(button.list, film)"
+                (click)="toggle(list, film)"
               >
-                {{ inList ? button.remove : button.add }}
+                {{ 'detail.lists.' + list + (inList ? '.remove' : '.add') | translate }}
               </button>
             }
           </div>
@@ -70,20 +79,24 @@
           </p>
         }
         @if (film.directors.length) {
-          <p><strong>Director:</strong> {{ film.directors.join(', ') }}</p>
+          <p>
+            <strong>{{ 'detail.director' | translate }}</strong> {{ film.directors.join(', ') }}
+          </p>
         }
         @if (film.overview) {
-          <h2 class="h5">Synopsis</h2>
+          <h2 class="h5">{{ 'detail.synopsis' | translate }}</h2>
           <p>{{ film.overview }}</p>
         }
         @if (film.cast.length) {
-          <h2 class="h5">Cast</h2>
+          <h2 class="h5">{{ 'detail.cast' | translate }}</h2>
           <ul class="cast">
             @for (member of film.cast; track member.name) {
               <li>
                 <strong>{{ member.name }}</strong>
                 @if (member.character) {
-                  <span class="text-body-secondary"> as {{ member.character }}</span>
+                  <span class="text-body-secondary">
+                    {{ 'detail.as' | translate: { character: member.character } }}</span
+                  >
                 }
               </li>
             }

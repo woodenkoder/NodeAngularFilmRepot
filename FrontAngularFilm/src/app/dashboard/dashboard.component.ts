@@ -12,6 +12,9 @@ import { AsyncPipe } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../auth/auth.service';
 import { ListsService } from '../lists/lists.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { ThemeService } from '../theme/theme.service';
+import { LanguageService } from '../i18n/language.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -30,6 +33,7 @@ import { ListsService } from '../lists/lists.service';
     MatIcon,
     RouterOutlet,
     AsyncPipe,
+    TranslatePipe,
   ],
 })
 export class DashboardComponent {
@@ -37,7 +41,10 @@ export class DashboardComponent {
   private router = inject(Router);
   private toastr = inject(ToastrService);
   private lists = inject(ListsService);
+  private translate = inject(TranslateService);
   readonly auth = inject(AuthService);
+  readonly theme = inject(ThemeService);
+  readonly language = inject(LanguageService);
 
   isHandset$: Observable<boolean> = this.breakpointObserver.observe(Breakpoints.Handset).pipe(
     map((result) => result.matches),
@@ -47,7 +54,7 @@ export class DashboardComponent {
   logout() {
     this.auth.logout();
     this.lists.clear();
-    this.toastr.info('You have been logged out.');
+    this.toastr.info(this.translate.instant('nav.loggedOut'));
     this.router.navigateByUrl('/film');
   }
 }

@@ -1,10 +1,10 @@
 <div class="pad-10">
-  <h1 class="h3">Film settings</h1>
+  <h1 class="h3">{{ 'settings.title' | translate }}</h1>
 
-  <h2 class="h5 mt-3">Import a film from TMDB</h2>
+  <h2 class="h5 mt-3">{{ 'settings.import' | translate }}</h2>
   <form class="search-form" (ngSubmit)="search()">
     <div>
-      <label class="form-label" for="query">Title</label>
+      <label class="form-label" for="query">{{ 'settings.filmTitle' | translate }}</label>
       <input
         id="query"
         name="query"
@@ -15,7 +15,7 @@
       />
     </div>
     <div class="year">
-      <label class="form-label" for="year">Year (optional)</label>
+      <label class="form-label" for="year">{{ 'settings.yearOptional' | translate }}</label>
       <input
         id="year"
         name="year"
@@ -27,7 +27,7 @@
       />
     </div>
     <button type="submit" class="btn btn-primary" [disabled]="searching() || !query.trim()">
-      Search
+      {{ 'common.search' | translate }}
     </button>
   </form>
 
@@ -46,12 +46,12 @@
             <p class="overview">{{ result.overview }}</p>
           </div>
           @if (result.filmId) {
-            <a class="badge text-bg-success" [routerLink]="['/film', result.filmId]"
-              >In the catalogue</a
-            >
+            <a class="badge text-bg-success" [routerLink]="['/film', result.filmId]">{{
+              'settings.inCatalogue' | translate
+            }}</a>
           } @else {
             <button type="button" class="btn btn-outline-primary" (click)="importFilm(result)">
-              Import
+              {{ 'settings.importButton' | translate }}
             </button>
           }
         </li>
@@ -59,18 +59,24 @@
     </ul>
   }
 
-  <h2 class="h5 mt-4">Catalogue ({{ catalogue()?.total ?? 0 }})</h2>
+  <h2 class="h5 mt-4">
+    {{ 'settings.catalogue' | translate: { count: catalogue()?.total ?? 0 } }}
+  </h2>
   <form class="catalogue-search mb-2" role="search" (ngSubmit)="searchCatalogue()">
-    <label class="visually-hidden" for="catalogue-query">Search the catalogue</label>
+    <label class="visually-hidden" for="catalogue-query">{{
+      'settings.searchCatalogue' | translate
+    }}</label>
     <input
       id="catalogue-query"
       name="catalogueQuery"
       class="form-control"
       type="search"
-      placeholder="Search the catalogue…"
+      [placeholder]="'settings.searchCataloguePlaceholder' | translate"
       [(ngModel)]="catalogueQuery"
     />
-    <button type="submit" class="btn btn-outline-secondary">Search</button>
+    <button type="submit" class="btn btn-outline-secondary">
+      {{ 'common.search' | translate }}
+    </button>
   </form>
   <ul class="list-group">
     @for (film of catalogue()?.items; track film._id) {
@@ -78,11 +84,11 @@
         <a class="flex-grow-1" [routerLink]="['/film', film._id]">{{ film.title }}</a>
         <span class="text-body-secondary me-2">{{ film.year }}</span>
         <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteFilm(film)">
-          Delete
+          {{ 'common.delete' | translate }}
         </button>
       </li>
     } @empty {
-      <li class="list-group-item">No film yet.</li>
+      <li class="list-group-item">{{ 'settings.noFilm' | translate }}</li>
     }
   </ul>
   @if (catalogue(); as page) {
@@ -93,7 +99,7 @@
         [pageSize]="page.pageSize"
         [hidePageSize]="true"
         (page)="onCataloguePage($event)"
-        aria-label="Select a page of the catalogue"
+        [attr.aria-label]="'settings.pages' | translate"
       />
     }
   }

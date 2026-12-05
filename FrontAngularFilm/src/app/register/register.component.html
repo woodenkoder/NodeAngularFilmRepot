@@ -1,122 +1,102 @@
-<div class="form-horizontal pad-10">
-  <h1 class="h3">Register</h1>
-  <form #ajoutUserForm="ngForm" (ngSubmit)="submit()">
-    <div class="col-md-6 mb-3">
-      <label class="form-label" for="username">Username</label>
-      <div class="col-md-12 no-padding">
-        <input
-          name="username"
-          id="username"
-          #username="ngModel"
-          [(ngModel)]="register.username"
-          class="form-control"
-          placeholder=""
-          type="text"
-          required
-        />
-        @if (username.errors && (username.dirty || username.touched)) {
-          <div class="alert alert-danger">
-            <div [hidden]="!username.errors.required">Username is required !</div>
-          </div>
-        }
-      </div>
+<div class="pad-10 auth-page">
+  <h1 class="h3">{{ 'auth.registerTitle' | translate }}</h1>
+  <form #registerForm="ngForm" (ngSubmit)="submit()">
+    <div class="mb-3">
+      <label class="form-label" for="username">{{ 'auth.username' | translate }}</label>
+      <input
+        name="username"
+        id="username"
+        #username="ngModel"
+        [(ngModel)]="register.username"
+        class="form-control"
+        type="text"
+        autocomplete="username"
+        required
+      />
+      @if (username.errors?.['required'] && (username.dirty || username.touched)) {
+        <div class="invalid-feedback d-block">{{ 'auth.usernameRequired' | translate }}</div>
+      }
     </div>
-    <div class="col-md-6 mb-3">
-      <label class="form-label" for="password">Password</label>
-      <div class="col-md-12 no-padding">
-        <input
-          name="password"
-          id="password"
-          #password="ngModel"
-          [(ngModel)]="register.password"
-          class="form-control"
-          placeholder=""
-          type="password"
-          autocomplete="new-password"
-          [minlength]="minPasswordLength"
-          required
-        />
-        @if (password.errors && (password.dirty || password.touched)) {
-          <div class="alert alert-danger">
-            <div [hidden]="!password.errors.required">Password is required !</div>
-            <div [hidden]="!password.errors.minlength">
-              The password must contain at least {{ minPasswordLength }} characters.
-            </div>
-          </div>
-        }
-      </div>
+    <div class="mb-3">
+      <label class="form-label" for="password">{{ 'auth.password' | translate }}</label>
+      <input
+        name="password"
+        id="password"
+        #password="ngModel"
+        [(ngModel)]="register.password"
+        class="form-control"
+        type="password"
+        autocomplete="new-password"
+        [minlength]="minPasswordLength"
+        required
+      />
+      @if (password.errors && (password.dirty || password.touched)) {
+        <div class="invalid-feedback d-block">
+          @if (password.errors['required']) {
+            {{ 'auth.passwordRequired' | translate }}
+          } @else if (password.errors['minlength']) {
+            {{ 'auth.passwordTooShort' | translate: { count: minPasswordLength } }}
+          }
+        </div>
+      }
     </div>
-    <div class="col-md-6 mb-3">
-      <label class="form-label" for="name">Name</label>
-      <div class="col-md-12 no-padding">
-        <input
-          name="name"
-          id="name"
-          #name="ngModel"
-          [(ngModel)]="register.name"
-          class="form-control"
-          placeholder=""
-          type="text"
-          required
-        />
-        @if (name.errors && (name.dirty || name.touched)) {
-          <div class="alert alert-danger">
-            <div [hidden]="!name.errors.required">Name is required !</div>
-          </div>
-        }
-      </div>
+    <div class="mb-3">
+      <label class="form-label" for="name">{{ 'auth.name' | translate }}</label>
+      <input
+        name="name"
+        id="name"
+        #name="ngModel"
+        [(ngModel)]="register.name"
+        class="form-control"
+        type="text"
+        autocomplete="family-name"
+        required
+      />
+      @if (name.errors?.['required'] && (name.dirty || name.touched)) {
+        <div class="invalid-feedback d-block">{{ 'auth.nameRequired' | translate }}</div>
+      }
     </div>
-    <div class="col-md-6 mb-3">
-      <label class="form-label" for="firstname">First name</label>
-      <div class="col-md-12 no-padding">
-        <input
-          name="firstname"
-          id="firstname"
-          #firstname="ngModel"
-          [(ngModel)]="register.firstname"
-          class="form-control"
-          placeholder=""
-          type="text"
-          required
-        />
-        @if (firstname.errors && (firstname.dirty || firstname.touched)) {
-          <div class="alert alert-danger">
-            <div [hidden]="!firstname.errors.required">Firstname is required !</div>
-          </div>
-        }
-      </div>
+    <div class="mb-3">
+      <label class="form-label" for="firstname">{{ 'auth.firstname' | translate }}</label>
+      <input
+        name="firstname"
+        id="firstname"
+        #firstname="ngModel"
+        [(ngModel)]="register.firstname"
+        class="form-control"
+        type="text"
+        autocomplete="given-name"
+        required
+      />
+      @if (firstname.errors?.['required'] && (firstname.dirty || firstname.touched)) {
+        <div class="invalid-feedback d-block">{{ 'auth.firstnameRequired' | translate }}</div>
+      }
     </div>
-    <div class="col-md-6 mb-3">
-      <label class="form-label" for="email">Email</label>
-      <div class="col-md-12 no-padding">
-        <input
-          name="email"
-          id="email"
-          pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,3}$"
-          #email="ngModel"
-          [(ngModel)]="register.email"
-          class="form-control"
-          placeholder=""
-          type="email"
-          required
-        />
-        @if (email.errors && (email.dirty || email.touched)) {
-          <div class="alert alert-danger">
-            <div [hidden]="!email.errors.required">Email is required !</div>
-            <div [hidden]="!email.errors?.pattern">Invalid pattern</div>
-          </div>
-        }
-      </div>
+    <div class="mb-3">
+      <label class="form-label" for="email">{{ 'auth.email' | translate }}</label>
+      <input
+        name="email"
+        id="email"
+        pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+        #email="ngModel"
+        [(ngModel)]="register.email"
+        class="form-control"
+        type="email"
+        autocomplete="email"
+        required
+      />
+      @if (email.errors && (email.dirty || email.touched)) {
+        <div class="invalid-feedback d-block">
+          @if (email.errors['required']) {
+            {{ 'auth.emailRequired' | translate }}
+          } @else {
+            {{ 'auth.emailInvalid' | translate }}
+          }
+        </div>
+      }
     </div>
-
-    <div class="pad-10">
-      <button
-        type="submit"
-        class="btn btn-primary"
-        [disabled]="!ajoutUserForm.valid || submitting()"
-      >
-        Register
-      </button>
-    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="!registerForm.valid || submitting()">
+      {{ 'auth.register' | translate }}
+    </button>
   </form>
 </div>
