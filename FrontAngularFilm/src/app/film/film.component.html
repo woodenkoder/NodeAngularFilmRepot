@@ -1,1 +1,36 @@
-<p>film works!</p>
+<div class="pad-10">
+  <h1 class="h3">Films</h1>
+
+  @if (loading()) {
+    <p>Loading…</p>
+  } @else if (error()) {
+    <div class="alert alert-danger">The films could not be loaded.</div>
+  } @else if (films().length === 0) {
+    <p class="empty">
+      The catalogue is empty. An admin can import films from the
+      <a routerLink="/film-settings">Film settings</a> page.
+    </p>
+  } @else {
+    <div class="film-grid">
+      @for (film of films(); track film._id) {
+        <a class="film-card" [routerLink]="['/film', film._id]">
+          @if (film.posterUrl) {
+            <img [src]="film.posterUrl" [alt]="'Poster of ' + film.title" loading="lazy" />
+          } @else {
+            <div class="no-poster">{{ film.title }}</div>
+          }
+          <div class="film-info">
+            <strong>{{ film.title }}</strong>
+            <span class="meta">
+              {{ film.year }}
+              @if (film.tmdbRating) {
+                · ★ {{ film.tmdbRating | number: '1.1-1' }}
+              }
+            </span>
+            <span class="genres">{{ film.genres.join(', ') }}</span>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

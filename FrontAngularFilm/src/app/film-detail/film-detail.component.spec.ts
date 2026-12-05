@@ -1,0 +1,50 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { FilmDetailComponent } from './film-detail.component';
+import { inception } from '../film/film.fixtures';
+import { testProviders } from '../../testing/test-providers';
+
+describe('FilmDetailComponent', () => {
+  let httpMock: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [FilmDetailComponent],
+      providers: [
+        ...testProviders,
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: inception._id }) } },
+        },
+      ],
+    }).compileComponents();
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  it('shows the synopsis, genres, director and cast', () => {
+    const fixture = TestBed.createComponent(FilmDetailComponent);
+    fixture.detectChanges();
+    httpMock.expectOne(`/api/films/${inception._id}`).flush(inception);
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain('Inception');
+    expect(text).toContain('Cobb, a skilled thief');
+    expect(text).toContain('Science Fiction');
+    expect(text).toContain('Christopher Nolan');
+    expect(text).toContain('Leonardo DiCaprio');
+    expect(text).toContain('148 min');
+  });
+
+  it('shows a message when the film does not exist', () => {
+    const fixture = TestBed.createComponent(FilmDetailComponent);
+    fixture.detectChanges();
+    httpMock
+      .expectOne(`/api/films/${inception._id}`)
+      .flush({ errorMessage: 'Film not found.' }, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('does not exist');
+  });
+});
