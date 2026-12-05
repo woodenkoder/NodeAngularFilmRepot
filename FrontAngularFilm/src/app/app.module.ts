@@ -17,7 +17,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import { RouterModule, Routes } from '@angular/router';
-import {HttpClientModule} from "@angular/common/http";
+import { provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
 import { RegisterComponent } from './register/register.component';
 import {RegisterService} from "./register/register.service";
 import {FormsModule} from "@angular/forms";
@@ -42,46 +42,40 @@ const appRoutes: Routes = [
 
 ];
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    DashboardComponent,
-    RegisterComponent,
-    LoginComponent,
-    SessionComponent,
-    FilmSettingsComponent,
-    UserSettingsComponent,
-    UserDashboardComponent,
-    FilmComponent,
-  ],
-  imports: [
-    BrowserModule,
-    LayoutModule,
-    MatToolbarModule,
-    MatButtonModule,
-    MatSidenavModule,
-    MatIconModule,
-    MatListModule,
-    BrowserAnimationsModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatSortModule,
-    MatGridListModule,
-    MatCardModule,
-    MatMenuModule,
-    HttpClientModule,
-    RouterModule.forRoot(appRoutes, {}),
-    ToastrModule.forRoot(),
-    FormsModule,
-    ConfirmationPopoverModule.forRoot({
-      confirmButtonType: 'danger' // set defaults here
-    })
-  ],
-  providers: [
-    RegisterService,
-    LoginService,
-    SessionService,
-  ],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+        DashboardComponent,
+        RegisterComponent,
+        LoginComponent,
+        SessionComponent,
+        FilmSettingsComponent,
+        UserSettingsComponent,
+        UserDashboardComponent,
+        FilmComponent,
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        LayoutModule,
+        MatToolbarModule,
+        MatButtonModule,
+        MatSidenavModule,
+        MatIconModule,
+        MatListModule,
+        BrowserAnimationsModule,
+        MatTableModule,
+        MatPaginatorModule,
+        MatSortModule,
+        MatGridListModule,
+        MatCardModule,
+        MatMenuModule,
+        RouterModule.forRoot(appRoutes, {}),
+        ToastrModule.forRoot(),
+        FormsModule,
+        ConfirmationPopoverModule.forRoot({
+            confirmButtonType: 'danger' // set defaults here
+        })], providers: [
+        RegisterService,
+        LoginService,
+        SessionService,
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class AppModule { }
