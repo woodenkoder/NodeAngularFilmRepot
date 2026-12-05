@@ -32,7 +32,7 @@ What the code does today:
 
 | Layer     | Technologies                                                                                                      |
 | --------- | ----------------------------------------------------------------------------------------------------------------- |
-| Back end  | Node.js, Express 5, Mongoose 8, bcrypt, jsonwebtoken, cors                                                        |
+| Back end  | Node.js, Express 5, Mongoose 8, bcrypt, jsonwebtoken, cors, swagger-ui-express                                    |
 | Database  | MongoDB                                                                                                           |
 | Front end | Angular 21 (standalone components), Angular Material 21, Bootstrap 5, ngx-toastr                                  |
 | Tooling   | ESLint, angular-eslint, Prettier, Jest, Supertest, mongodb-memory-server, Karma + Jasmine, Docker, GitHub Actions |
@@ -165,6 +165,7 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 │   ├── ListController.js     # Watchlist, favorites and watched lists
 │   ├── ReviewController.js   # Ratings and reviews of a film
 │   ├── FilmController.js     # Film catalogue and TMDB import routes
+│   ├── DocsController.js     # Swagger UI on /api/docs
 │   └── sendMail.js           # E-mail helper (not used yet)
 ├── middleware/
 │   └── auth.js               # JWT signing and checks (authenticate, requireLogin, requireAdmin)
@@ -175,6 +176,8 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 ├── services/
 │   ├── tmdb.js               # TMDB API client
 │   └── film-query.js         # Search, filter, sort and page parameters of GET /api/films
+├── docs/
+│   └── openapi.yaml          # OpenAPI 3 specification of the API
 ├── tests/                  # API tests (Jest + Supertest), TMDB fixtures
 ├── FrontAngularFilm/       # Angular front end
 │   └── src/
@@ -201,6 +204,8 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 ## API
 
 Base URL: `http://localhost:8000`. Request and response bodies are JSON.
+
+**Interactive documentation:** start the API and open http://localhost:8000/api/docs (or http://localhost:4200/api/docs through the Angular dev server). Swagger UI lists every route with its parameters and schemas; click **Authorize** and paste a token to try the protected routes. The OpenAPI 3 specification is written in [`docs/openapi.yaml`](docs/openapi.yaml) and served as JSON at `/api/docs/openapi.json`. When you change a route, update the specification too: the tests check that it is valid and that every documented route exists.
 
 Routes marked **User** or **Admin** need a token: send `Authorization: Bearer <token>`, with the token returned by `/api/auth/register` or `/api/auth/login`. Without a valid token they answer `401`; **Admin** routes answer `403` to regular users.
 
