@@ -67,19 +67,20 @@ npm install
 
 The back end reads its configuration from environment variables (loaded from `.env` with [dotenv](https://github.com/motdotla/dotenv)). See [`.env.example`](.env.example).
 
-| Variable                                                                       | Default                                     | Description                                                                        |
-| ------------------------------------------------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `NODE_ENV`                                                                     | `development`                               | `development`, `test` or `production`                                              |
-| `PORT`                                                                         | `8000`                                      | Port of the Express API                                                            |
-| `MONGODB_URI`                                                                  | `mongodb://localhost:27017/NodeAngularFilm` | MongoDB connection string                                                          |
-| `JWT_SECRET`                                                                   | insecure value in development               | Secret used to sign the JWT access tokens. **Required in production.**             |
-| `JWT_EXPIRES_IN`                                                               | `7d`                                        | Lifetime of a token, e.g. `7d` or `12h`                                            |
-| `CORS_ORIGIN`                                                                  | `http://localhost:4200`                     | Origin allowed to call the API (CORS)                                              |
-| `APP_URL`                                                                      | `http://localhost:4200`                     | Public URL of the front end, used in e-mail links                                  |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | —                                           | SMTP settings for outgoing e-mails (the mail helper is not wired to any route yet) |
-| `TMDB_API_TOKEN`                                                               | —                                           | TMDB **API Read Access Token** (preferred). Needed to search and import films.     |
-| `TMDB_API_KEY`                                                                 | —                                           | TMDB **API Key** (v3), used only when `TMDB_API_TOKEN` is not set.                 |
-| `TMDB_LANGUAGE`                                                                | `en-US`                                     | Language of the imported titles and synopses, e.g. `fr-FR`.                        |
+| Variable                                                                       | Default                                          | Description                                                                        |
+| ------------------------------------------------------------------------------ | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `NODE_ENV`                                                                     | `development`                                    | `development`, `test` or `production`                                              |
+| `PORT`                                                                         | `8000`                                           | Port of the Express API                                                            |
+| `MONGODB_URI`                                                                  | `mongodb://localhost:27017/NodeAngularFilm`      | MongoDB connection string                                                          |
+| `JWT_SECRET`                                                                   | insecure value in development                    | Secret used to sign the JWT access tokens. **Required in production.**             |
+| `JWT_EXPIRES_IN`                                                               | `7d`                                             | Lifetime of a token, e.g. `7d` or `12h`                                            |
+| `CORS_ORIGIN`                                                                  | `http://localhost:4200`                          | Origin allowed to call the API (CORS)                                              |
+| `APP_URL`                                                                      | `http://localhost:4200`                          | Public URL of the front end, used in e-mail links                                  |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | —                                                | SMTP settings for outgoing e-mails (the mail helper is not wired to any route yet) |
+| `TMDB_API_TOKEN`                                                               | —                                                | TMDB **API Read Access Token** (preferred). Needed to search and import films.     |
+| `TMDB_API_KEY`                                                                 | —                                                | TMDB **API Key** (v3), used only when `TMDB_API_TOKEN` is not set.                 |
+| `FRONTEND_DIR`                                                                 | `FrontAngularFilm/dist/FrontAngularFilm/browser` | Folder of the Angular production build that the API serves, if it exists.          |
+| `TMDB_LANGUAGE`                                                                | `en-US`                                          | Language of the imported titles and synopses, e.g. `fr-FR`.                        |
 
 ### TMDB API
 
@@ -132,14 +133,60 @@ The Angular dev server proxies every `/api` request to `http://localhost:8000` (
 
 ### With Docker
 
-`docker-compose.yml` starts MongoDB and the API in one command:
+`docker-compose.yml` starts MongoDB and the application in one command. The Docker image builds the Angular front end and the API serves it:
 
 ```bash
 cp .env.example .env   # set JWT_SECRET in .env
 docker compose up --build
 ```
 
-The API is then available on http://localhost:8000 and MongoDB on `localhost:27017`. Run the front end with `npm start` as shown above.
+The application is then available on http://localhost:8000 (front end, API and `/api/docs`) and MongoDB on `localhost:27017`.
+
+### Front end served by the API
+
+When the Angular production build exists, Express serves it too: the static files, and `index.html` for the other routes outside `/api`. This is how the Docker image and the deployment below work. To try it without Docker:
+
+```bash
+cd FrontAngularFilm && npm run build && cd ..
+npm start   # http://localhost:8000
+```
+
+The API looks for the build in `FrontAngularFilm/dist/FrontAngularFilm/browser`; set `FRONTEND_DIR` to use another folder.
+
+## Deployment (Render + MongoDB Atlas)
+
+The project can be deployed for free as a single Docker service on [Render](https://render.com/), with a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster. The [`render.yaml`](render.yaml) blueprint describes the service. The interfaces of Render and Atlas change from time to time, so menu names may differ a little from the steps below.
+
+### 1. Create the database on MongoDB Atlas
+
+1. Create an Atlas account and a free cluster.
+2. In **Database Access**, add a database user with a password.
+3. In **Network Access**, allow access from anywhere (`0.0.0.0/0`). Render's free services have no fixed outgoing IP address. The database is still protected by the user's password.
+4. Click **Connect → Drivers** and copy the connection string. Replace `<password>` with the user's password, and add a database name before the `?`. For example:
+
+   ```
+   mongodb+srv://filmrepo:<password>@cluster0.xxxxx.mongodb.net/NodeAngularFilm?retryWrites=true&w=majority
+   ```
+
+### 2. Deploy on Render
+
+1. Push the repository (or your fork) to GitHub.
+2. In the Render dashboard, choose **New → Blueprint** and select the repository. Render reads `render.yaml` and creates a web service named `nodeangularfilmrepot` that builds the `Dockerfile`.
+3. Render asks for the variables marked `sync: false`:
+   - `MONGODB_URI`: the Atlas connection string from step 1;
+   - `TMDB_API_TOKEN`: your TMDB API Read Access Token. It is optional; without it, the TMDB search and import answer `503`.
+
+   `JWT_SECRET` is generated by Render. `PORT` is set by Render and read by the API.
+
+4. Apply the blueprint. Render builds the image (front end and API) and checks `GET /api/health` before routing traffic to the new version.
+
+The application, the API and the API docs are then served from the same address, for example `https://nodeangularfilmrepot.onrender.com` and `https://nodeangularfilmrepot.onrender.com/api/docs`. No CORS setting is needed because the front end and the API share the same origin.
+
+On Render's free plan, a service that receives no traffic is stopped after a while and restarts on the next request, which then takes longer to answer.
+
+### 3. Create the first admin
+
+Register a user in the deployed application, then give it the admin role in Atlas. Use **Browse Collections → users** and set `role` to `1`, or run the `mongosh` command from [Making a user admin](#making-a-user-admin) with your Atlas connection string. Log out and in again to get the new role.
 
 ## Scripts
 
@@ -171,9 +218,11 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 │   ├── ReviewController.js   # Ratings and reviews of a film
 │   ├── FilmController.js     # Film catalogue and TMDB import routes
 │   ├── DocsController.js     # Swagger UI on /api/docs
+│   ├── HealthController.js   # GET /api/health
 │   └── sendMail.js           # E-mail helper (not used yet)
 ├── middleware/
-│   └── auth.js               # JWT signing and checks (authenticate, requireLogin, requireAdmin)
+│   ├── auth.js               # JWT signing and checks (authenticate, requireLogin, requireAdmin)
+│   └── frontend.js           # Serves the Angular build
 ├── model/
 │   ├── user-model.js         # User schema (bcrypt password hashing, personal lists)
 │   ├── film-model.js         # Film schema
@@ -204,8 +253,9 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 │           ├── film-detail/    # Film detail page
 │           ├── film-settings/  # Admin page: TMDB import, catalogue search and deletion
 │           └── user-settings/  # Placeholder page
-├── Dockerfile
-└── docker-compose.yml
+├── Dockerfile              # Builds the front end, then the API image that serves it
+├── docker-compose.yml      # MongoDB + the application
+└── render.yaml             # Render blueprint
 ```
 
 ### Adding a language
@@ -222,6 +272,7 @@ Routes marked **User** or **Admin** need a token: send `Authorization: Bearer <t
 
 | Method   | Route                              | Auth  | Description                                                                                                                                                                                                                                                                                                                                                                                                  |
 | -------- | ---------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET`    | `/api/health`                      | —     | Service status: `200` `{ status: "ok", database: "connected" }`, or `503` when MongoDB is unreachable.                                                                                                                                                                                                                                                                                                       |
 | `POST`   | `/api/auth/register`               | —     | Create a user and log in. Body: `username`, `password` (8+ characters), optional `name`, `firstname`, `email`. `201` `{ token, user }`, `409` if the username is taken, `400` if invalid.                                                                                                                                                                                                                    |
 | `POST`   | `/api/auth/login`                  | —     | Log in. Body: `username`, `password`. `200` `{ token, user }`, `401` if the credentials are wrong.                                                                                                                                                                                                                                                                                                           |
 | `GET`    | `/api/auth/me`                     | User  | The current user.                                                                                                                                                                                                                                                                                                                                                                                            |
