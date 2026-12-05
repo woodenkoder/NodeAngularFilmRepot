@@ -25,7 +25,7 @@ const FilmSchema = new mongoose.Schema(
     tmdbRating: Number,
     tmdbVoteCount: Number,
     // Average of the users' ratings (1 to 5), kept up to date by the Review model.
-    ratingAverage: { type: Number, default: null },
+    ratingAverage: { type: Number, default: null, index: true },
     ratingCount: { type: Number, default: 0 },
   },
   { timestamps: true },

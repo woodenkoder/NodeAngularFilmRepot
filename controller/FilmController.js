@@ -4,6 +4,7 @@ const Film = require('../model/film-model');
 const User = require('../model/user-model');
 const Review = require('../model/review-model');
 const tmdb = require('../services/tmdb');
+const { parseFilmQuery, FilmQueryError } = require('../services/film-query');
 const { requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -16,11 +17,36 @@ function sendError(res, err) {
 }
 
 /**
- * List the films of the catalogue.
+ * List the films of the catalogue, one page at a time.
+ * Query parameters: q, genre, year, minRating, sort, page, pageSize.
  */
 router.get('/films', async (req, res) => {
-  const films = await Film.find().sort({ title: 1 });
-  res.json(films);
+  let query;
+  try {
+    query = parseFilmQuery(req.query);
+  } catch (err) {
+    if (err instanceof FilmQueryError) {
+      return res.status(400).json({ errorMessage: err.message });
+    }
+    throw err;
+  }
+  const { filter, sort, page, pageSize } = query;
+  const [items, total] = await Promise.all([
+    Film.find(filter)
+      .sort(sort)
+      .skip((page - 1) * pageSize)
+      .limit(pageSize),
+    Film.countDocuments(filter),
+  ]);
+  return res.json({ items, total, page, pageSize, totalPages: Math.ceil(total / pageSize) });
+});
+
+/**
+ * List the genres of the films in the catalogue, sorted by name.
+ */
+router.get('/genres', async (req, res) => {
+  const genres = await Film.distinct('genres');
+  res.json(genres.sort((a, b) => a.localeCompare(b)));
 });
 
 /**
@@ -32,7 +58,16 @@ router.get('/tmdb/search', requireAdmin, async (req, res) => {
     return res.status(400).json({ errorMessage: 'The query parameter is required.' });
   }
   try {
-    return res.json(await tmdb.searchMovies(query, req.query.year));
+    const results = await tmdb.searchMovies(query, req.query.year);
+    // Tell which results are already in the catalogue.
+    const films = await Film.find(
+      { tmdbId: { $in: results.map((result) => result.tmdbId) } },
+      'tmdbId',
+    );
+    const filmIds = new Map(films.map((film) => [film.tmdbId, film.id]));
+    return res.json(
+      results.map((result) => ({ ...result, filmId: filmIds.get(result.tmdbId) ?? null })),
+    );
   } catch (err) {
     return sendError(res, err);
   }
