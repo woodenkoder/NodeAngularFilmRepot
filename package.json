@@ -1,0 +1,46 @@
+{
+  "name": "node-angular-film-repot",
+  "version": "0.1.0",
+  "description": "Film catalogue web app: Node.js/Express REST API with MongoDB and an Angular front end.",
+  "main": "server.js",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/woodenkoder/NodeAngularFilmRepot.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "jest --runInBand",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "body-parser": "^1.20.9",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-list-endpoints": "^4.0.1",
+    "express-session": "^1.19.0",
+    "mongoose": "^5.13.23",
+    "mongoose-type-email": "^1.1.2",
+    "nodemailer": "^10.6.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "mongodb-memory-server": "^11.4.0",
+    "prettier": "^3.10.2",
+    "supertest": "^7.3.2"
+  }
+}
