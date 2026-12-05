@@ -26,16 +26,19 @@ What the code does today:
 - **Film catalogue**: a grid of films (poster, year, genres, rating) with a search field, filters (genre, year, minimum rating), a sort order (title, newest, best rated, recently added) and pagination. The filters are kept in the URL, so a filtered view can be shared or reloaded. Each film has a detail page with the synopsis, genres, director, cast and runtime.
 - **Import from TMDB** (admins): search [The Movie Database](https://www.themoviedb.org/) by title and optional year, then import a film with its poster, synopsis, genres, main cast and rating. A film is never imported twice. Admins can also delete films.
 - **Ratings and reviews**: logged-in users rate a film from 1 to 5 stars and can add a comment (one review per user and per film, which they can update or delete; admins can delete any review). The average rating and the number of ratings are shown on the film grid and the detail page.
-- **Angular Material layout**: responsive side navigation. The user settings page is still a placeholder.
+- **Light and dark themes**: a toolbar button switches between them; by default the theme follows the system setting, and the choice is remembered in the browser.
+- **French and English interface**: the language follows the browser and can be changed in the toolbar; dates and numbers use the language's format. Messages returned by the API stay in English.
+- **Installable Progressive Web App**: the production build has a web app manifest and an Angular service worker. The app shell is cached, and the catalogue pages you visited (films, film pages, reviews, genres) stay readable offline.
+- **Responsive layout** with Angular Material and Bootstrap: on phones the side navigation becomes a drawer. The user settings page is still a placeholder.
 
 ## Tech stack
 
-| Layer     | Technologies                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------- |
-| Back end  | Node.js, Express 5, Mongoose 8, bcrypt, jsonwebtoken, cors, swagger-ui-express                                    |
-| Database  | MongoDB                                                                                                           |
-| Front end | Angular 21 (standalone components), Angular Material 21, Bootstrap 5, ngx-toastr                                  |
-| Tooling   | ESLint, angular-eslint, Prettier, Jest, Supertest, mongodb-memory-server, Karma + Jasmine, Docker, GitHub Actions |
+| Layer     | Technologies                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Back end  | Node.js, Express 5, Mongoose 8, bcrypt, jsonwebtoken, cors, swagger-ui-express                                                             |
+| Database  | MongoDB                                                                                                                                    |
+| Front end | Angular 21 (standalone components), Angular Material 21 (Material 3 theme), Bootstrap 5, ngx-translate, Angular service worker, ngx-toastr |
+| Tooling   | ESLint, angular-eslint, Prettier, Jest, Supertest, mongodb-memory-server, Karma + Jasmine, Docker, GitHub Actions                          |
 
 ## Prerequisites
 
@@ -117,11 +120,13 @@ npm run dev    # start the API and restart it when files change
 ```bash
 cd FrontAngularFilm
 npm start        # ng serve on http://localhost:4200
-npm run build    # production build in FrontAngularFilm/dist/
+npm run build    # production build (with the service worker) in FrontAngularFilm/dist/
 npm run lint     # angular-eslint
 npm test         # unit tests (Karma + Jasmine) in watch mode
 npm run test:ci  # unit tests once, in headless Chrome
 ```
+
+The service worker is only enabled in the production build, not with `npm start`.
 
 The Angular dev server proxies every `/api` request to `http://localhost:8000` (see [`FrontAngularFilm/proxy.conf.json`](FrontAngularFilm/proxy.conf.json)).
 
@@ -187,6 +192,8 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 │           ├── app.config.ts   # Application providers (router, HTTP + JWT interceptor, toastr)
 │           ├── app.routes.ts   # Routes and guards
 │           ├── auth/           # Auth service, JWT interceptor, route guards
+│           ├── i18n/           # en.json and fr.json dictionaries, language service
+│           ├── theme/          # Light / dark theme service
 │           ├── lists/          # Personal lists service
 │           ├── reviews/        # Reviews service and the reviews block of the film page
 │           ├── dashboard/      # Layout with side navigation
@@ -200,6 +207,10 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 ├── Dockerfile
 └── docker-compose.yml
 ```
+
+### Adding a language
+
+The interface texts live in `FrontAngularFilm/src/app/i18n/<code>.json`. To add a language, copy `en.json` to a new file (for example `es.json`), translate its values, and register it in `DICTIONARIES` and `LANGUAGES` in [`language.service.ts`](FrontAngularFilm/src/app/i18n/language.service.ts). Every dictionary must have the same keys as `en.json`.
 
 ## API
 
