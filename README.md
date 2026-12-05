@@ -7,7 +7,7 @@
 
 A full-stack starter for a **film catalogue** web application: a **Node.js / Express** REST API backed by **MongoDB**, and an **Angular** front end.
 
-> **Project status:** early stage. User accounts (registration, login, sessions, admin role) work today. The film catalogue pages are placeholders and are being built — see the [open issues](https://github.com/woodenkoder/NodeAngularFilmRepot/issues). Contributions are welcome!
+> **Project status:** early stage. User accounts and a film catalogue imported from TMDB work today; more features are on the way — see the [open issues](https://github.com/woodenkoder/NodeAngularFilmRepot/issues). Contributions are welcome!
 
 ## Screenshots
 
@@ -24,7 +24,9 @@ What the code does today:
 - **Login / logout** with a server-side session (`express-session` cookie).
 - **Login status** endpoint used by the front end to show or hide menu entries.
 - **Role check**: a protected route only returns `Authorized` for admin users (`role: 1`).
-- **Angular Material layout**: responsive side navigation with routes for register, login, dashboard, film, film settings and user settings (the last four are placeholder pages for now).
+- **Film catalogue**: a grid of films (poster, year, genres, TMDB rating) and a detail page with the synopsis, genres, director, cast and runtime.
+- **Import from TMDB** (admins): search [The Movie Database](https://www.themoviedb.org/) by title and optional year, then import a film with its poster, synopsis, genres, main cast and rating. A film is never imported twice. Admins can also delete films.
+- **Angular Material layout**: responsive side navigation. The user dashboard and user settings pages are still placeholders.
 
 ## Tech stack
 
@@ -71,6 +73,34 @@ The back end reads its configuration from environment variables (loaded from `.e
 | `CORS_ORIGIN`                                                                  | `http://localhost:4200`                     | Origin allowed to call the API with credentials                                    |
 | `APP_URL`                                                                      | `http://localhost:4200`                     | Public URL of the front end, used in e-mail links                                  |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | —                                           | SMTP settings for outgoing e-mails (the mail helper is not wired to any route yet) |
+| `TMDB_API_TOKEN`                                                               | —                                           | TMDB **API Read Access Token** (preferred). Needed to search and import films.     |
+| `TMDB_API_KEY`                                                                 | —                                           | TMDB **API Key** (v3), used only when `TMDB_API_TOKEN` is not set.                 |
+| `TMDB_LANGUAGE`                                                                | `en-US`                                     | Language of the imported titles and synopses, e.g. `fr-FR`.                        |
+
+### TMDB API
+
+Film data comes from [The Movie Database (TMDB)](https://www.themoviedb.org/). To import films:
+
+1. Create a free account on themoviedb.org.
+2. In **Settings → API**, request an API key, then copy the **API Read Access Token**.
+3. Put it in your `.env` file: `TMDB_API_TOKEN=...`. Never commit it.
+
+Without a token, browsing the catalogue still works, but the TMDB search and import routes answer `503`.
+
+If your machine reaches the internet through an HTTP proxy, start the API with `NODE_USE_ENV_PROXY=1` (Node.js 22.21+ / 24) so that Node's `fetch` uses `HTTPS_PROXY`.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB. The front end displays this notice in its footer.
+
+### Making a user admin
+
+Registration always creates regular users (`role: 0`). To give a user the admin role (needed to import and delete films), update it in MongoDB, for example with `mongosh`:
+
+```js
+use NodeAngularFilm
+db.users.updateOne({ username: 'alice' }, { $set: { role: 1 } })
+```
+
+The user must log in again for the new role to be taken into account.
 
 ## Running the project
 
@@ -134,10 +164,16 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 ├── controller/
 │   ├── UserController.js     # Registration route
 │   ├── SessionController.js  # Login, logout, session and role check routes
+│   ├── FilmController.js     # Film catalogue and TMDB import routes
 │   └── sendMail.js           # E-mail helper (not used yet)
+├── middleware/
+│   └── auth.js               # requireLogin / requireAdmin
 ├── model/
-│   └── user-model.js         # User schema (bcrypt password hashing)
-├── tests/                  # API tests (Jest + Supertest)
+│   ├── user-model.js         # User schema (bcrypt password hashing)
+│   └── film-model.js         # Film schema
+├── services/
+│   └── tmdb.js               # TMDB API client
+├── tests/                  # API tests (Jest + Supertest), TMDB fixtures
 ├── FrontAngularFilm/       # Angular front end
 │   └── src/
 │       ├── main.ts           # Bootstraps the standalone AppComponent
@@ -149,7 +185,10 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 │           ├── register/       # Registration form and service
 │           ├── login/          # Login form and service
 │           ├── session/        # Session service (role check)
-│           └── film/, film-settings/, user-settings/, user-dashboard/  # Placeholder pages
+│           ├── film/           # Film catalogue, film model and service
+│           ├── film-detail/    # Film detail page
+│           ├── film-settings/  # Admin page: TMDB import and deletion
+│           └── user-settings/, user-dashboard/  # Placeholder pages
 ├── Dockerfile
 └── docker-compose.yml
 ```
@@ -158,13 +197,18 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 
 Base URL: `http://localhost:8000`. Request and response bodies are JSON. Sessions use a cookie: send requests with credentials.
 
-| Method | Route            | Auth    | Description                                                                                                                                        |
-| ------ | ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/api/registers` | —       | Create a user. Body: `username`, `password`, `name`, `firstname`, `email`. `201` `{ username }`, `401` if the username is taken, `400` if invalid. |
-| `POST` | `/api/login`     | —       | Log in. Body: `username`, `password`. `200` `{ user, role }`, `401` if the credentials are wrong.                                                  |
-| `GET`  | `/api/login`     | —       | Login status: `{ loggedIn: true \| false }`.                                                                                                       |
-| `POST` | `/api/logout`    | —       | Destroy the session. `200` `{}`.                                                                                                                   |
-| `GET`  | `/api/balance`   | Session | Role check: `200` `{ success: "Authorized" }` for admins (`role: 1`), `403` otherwise.                                                             |
+| Method   | Route                           | Auth    | Description                                                                                                                                                                                                        |
+| -------- | ------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST`   | `/api/registers`                | —       | Create a user. Body: `username`, `password`, `name`, `firstname`, `email`. `201` `{ username }`, `401` if the username is taken, `400` if invalid.                                                                 |
+| `POST`   | `/api/login`                    | —       | Log in. Body: `username`, `password`. `200` `{ user, role }`, `401` if the credentials are wrong.                                                                                                                  |
+| `GET`    | `/api/login`                    | —       | Login status: `{ loggedIn: true \| false }`.                                                                                                                                                                       |
+| `POST`   | `/api/logout`                   | —       | Destroy the session. `200` `{}`.                                                                                                                                                                                   |
+| `GET`    | `/api/balance`                  | Session | Role check: `200` `{ success: "Authorized" }` for admins (`role: 1`), `403` otherwise.                                                                                                                             |
+| `GET`    | `/api/films`                    | —       | List the films, sorted by title.                                                                                                                                                                                   |
+| `GET`    | `/api/films/:id`                | —       | Get one film. `404` if it does not exist.                                                                                                                                                                          |
+| `GET`    | `/api/tmdb/search?query=&year=` | Admin   | Search TMDB. Returns `[{ tmdbId, title, originalTitle, releaseDate, overview, posterUrl, tmdbRating }]`.                                                                                                           |
+| `POST`   | `/api/films/import`             | Admin   | Import a film. Body: `{ tmdbId }`, or `{ title, year? }` to import the first TMDB result. `201` with the new film, `200` if it was already imported, `404` if TMDB finds nothing, `503` if TMDB is not configured. |
+| `DELETE` | `/api/films/:id`                | Admin   | Delete a film. `204`.                                                                                                                                                                                              |
 
 Example:
 
