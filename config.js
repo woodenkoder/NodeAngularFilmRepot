@@ -7,6 +7,11 @@ const config = {
   sessionSecret: process.env.SESSION_SECRET,
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:4200',
   appUrl: process.env.APP_URL || 'http://localhost:4200',
+  tmdb: {
+    apiToken: process.env.TMDB_API_TOKEN,
+    apiKey: process.env.TMDB_API_KEY,
+    language: process.env.TMDB_LANGUAGE || 'en-US',
+  },
   smtp: {
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT) || 587,
