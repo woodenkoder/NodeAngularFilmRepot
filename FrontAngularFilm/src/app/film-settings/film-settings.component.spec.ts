@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { FilmSettingsComponent } from './film-settings.component';
 
@@ -6,7 +6,7 @@ describe('FilmSettingsComponent', () => {
   let component: FilmSettingsComponent;
   let fixture: ComponentFixture<FilmSettingsComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ FilmSettingsComponent ]
     })
