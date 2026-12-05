@@ -1,32 +1,54 @@
 <div class="form-horizontal pad-10">
-  <br>
+  <br />
   <form #loginForm="ngForm">
     <div class="col-md-6 form-group">
-      <label class=" control-label">Username</label>
+      <label class="control-label">Username</label>
       <div class="col-md-12 no-padding">
-        <input name="username" id="username" #username="ngModel" [(ngModel)]="login.username" class="form-control" placeholder="" type="text" required />
-        <div *ngIf="username.errors && (username.dirty || username.touched)" class="alert alert-danger">
-          <div [hidden]="!username.errors.required">
-            Username is required !
+        <input
+          name="username"
+          id="username"
+          #username="ngModel"
+          [(ngModel)]="login.username"
+          class="form-control"
+          placeholder=""
+          type="text"
+          required
+        />
+        @if (username.errors && (username.dirty || username.touched)) {
+          <div class="alert alert-danger">
+            <div [hidden]="!username.errors.required">Username is required !</div>
           </div>
-        </div>
+        }
       </div>
     </div>
     <div class="col-md-6 form-group">
-      <label class=" control-label">Password</label>
+      <label class="control-label">Password</label>
       <div class="col-md-12 no-padding">
-        <input name="password" id="password" #password="ngModel" [(ngModel)]="login.password" class="form-control" placeholder="" type="password" required />
-        <div *ngIf="password.errors && (password.dirty || password.touched)" class="alert alert-danger">
-          <div [hidden]="!password.errors.required">
-            Password is required !
+        <input
+          name="password"
+          id="password"
+          #password="ngModel"
+          [(ngModel)]="login.password"
+          class="form-control"
+          placeholder=""
+          type="password"
+          required
+        />
+        @if (password.errors && (password.dirty || password.touched)) {
+          <div class="alert alert-danger">
+            <div [hidden]="!password.errors.required">Password is required !</div>
           </div>
-        </div>
+        }
       </div>
     </div>
     <div class="pad-10">
-      <button mwlConfirmationPopover
-              (confirm)="getUser(login)"
-              type="submit" class="btn btn-save btn-primary" [disabled]="!loginForm.valid">
+      <button
+        mwlConfirmationPopover
+        (confirm)="getUser(login)"
+        type="submit"
+        class="btn btn-save btn-primary"
+        [disabled]="!loginForm.valid"
+      >
         <span class="glyphicon glyphicon-floppy-disk"></span> Sign in
       </button>
     </div>
