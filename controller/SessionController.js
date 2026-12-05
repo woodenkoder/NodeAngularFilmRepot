@@ -1,26 +1,8 @@
 const express = require('express');
-const session = require('express-session');
-const config = require('../config');
 const router = express.Router();
 const User = require('../model/user-model');
+const { requireAdmin } = require('../middleware/auth');
 
-router.use(
-  session({
-    secret: config.sessionSecret,
-    resave: false,
-    saveUninitialized: false,
-  }),
-);
-
-const authMiddleware = (req, res, next) => {
-  if (req.session && req.session.user) {
-    next();
-  } else {
-    res.status(403).send({
-      errorMessage: 'You must be logged in.',
-    });
-  }
-};
 /**
  * User log in.
  */
@@ -67,18 +49,8 @@ router.post('/logout', (req, res) => {
 /**
  * Check permission session
  */
-router.get('/balance', authMiddleware, (req, res) => {
-  const user = req.session.user;
-  const userRole = req.session.role;
-  if (user && userRole === 1) {
-    res.status(200).send({
-      success: 'Authorized',
-    });
-  } else {
-    res.status(403).send({
-      errorMessage: 'Access Denied.',
-    });
-  }
+router.get('/balance', requireAdmin, (req, res) => {
+  res.status(200).send({ success: 'Authorized' });
 });
 
 module.exports = router;
