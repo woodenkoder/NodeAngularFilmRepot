@@ -1,5 +1,8 @@
 node_modules
-FrontAngularFilm
+FrontAngularFilm/node_modules
+FrontAngularFilm/dist
+FrontAngularFilm/.angular
+FrontAngularFilm/coverage
 coverage
 tests
 .git
