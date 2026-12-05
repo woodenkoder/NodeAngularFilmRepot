@@ -25,6 +25,7 @@ What the code does today:
 - **Personal lists**: each logged-in user can add films to a **watchlist**, **favorites** and **watched** list from the film detail page, and see them on the "My lists" page.
 - **Film catalogue**: a grid of films (poster, year, genres, TMDB rating) and a detail page with the synopsis, genres, director, cast and runtime.
 - **Import from TMDB** (admins): search [The Movie Database](https://www.themoviedb.org/) by title and optional year, then import a film with its poster, synopsis, genres, main cast and rating. A film is never imported twice. Admins can also delete films.
+- **Ratings and reviews**: logged-in users rate a film from 1 to 5 stars and can add a comment (one review per user and per film, which they can update or delete; admins can delete any review). The average rating and the number of ratings are shown on the film grid and the detail page.
 - **Angular Material layout**: responsive side navigation. The user settings page is still a placeholder.
 
 ## Tech stack
@@ -162,13 +163,15 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 ├── controller/
 │   ├── AuthController.js     # Registration, login and current user routes
 │   ├── ListController.js     # Watchlist, favorites and watched lists
+│   ├── ReviewController.js   # Ratings and reviews of a film
 │   ├── FilmController.js     # Film catalogue and TMDB import routes
 │   └── sendMail.js           # E-mail helper (not used yet)
 ├── middleware/
 │   └── auth.js               # JWT signing and checks (authenticate, requireLogin, requireAdmin)
 ├── model/
 │   ├── user-model.js         # User schema (bcrypt password hashing, personal lists)
-│   └── film-model.js         # Film schema
+│   ├── film-model.js         # Film schema
+│   └── review-model.js       # Review schema (rating 1-5, comment, film average)
 ├── services/
 │   └── tmdb.js               # TMDB API client
 ├── tests/                  # API tests (Jest + Supertest), TMDB fixtures
@@ -181,6 +184,7 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 │           ├── app.routes.ts   # Routes and guards
 │           ├── auth/           # Auth service, JWT interceptor, route guards
 │           ├── lists/          # Personal lists service
+│           ├── reviews/        # Reviews service and the reviews block of the film page
 │           ├── dashboard/      # Layout with side navigation
 │           ├── register/       # Registration form
 │           ├── login/          # Login form
