@@ -1,0 +1,60 @@
+<section class="reviews" aria-labelledby="reviews-title">
+  <h2 id="reviews-title" class="h5">Reviews</h2>
+
+  @if (auth.loggedIn()) {
+    <form class="review-form mb-3" (ngSubmit)="save()">
+      <fieldset class="star-input">
+        <legend class="form-label">{{ myReview() ? 'Your rating' : 'Rate this film' }}</legend>
+        @for (star of stars; track star) {
+          <input
+            type="radio"
+            class="visually-hidden"
+            name="rating"
+            [id]="'star-' + star"
+            [value]="star"
+            [(ngModel)]="rating"
+          />
+          <label [for]="'star-' + star" [class.on]="star <= rating">
+            ★<span class="visually-hidden">{{ star }} {{ star === 1 ? 'star' : 'stars' }}</span>
+          </label>
+        }
+      </fieldset>
+      <label for="review-comment" class="form-label">Comment (optional)</label>
+      <textarea
+        id="review-comment"
+        class="form-control mb-2"
+        name="comment"
+        rows="3"
+        maxlength="2000"
+        [(ngModel)]="comment"
+      ></textarea>
+      <button type="submit" class="btn btn-primary btn-sm" [disabled]="!rating || saving()">
+        {{ myReview() ? 'Update my review' : 'Publish my review' }}
+      </button>
+    </form>
+  } @else {
+    <p class="text-body-secondary">Log in to rate this film and write a review.</p>
+  }
+
+  @for (review of reviews(); track review._id) {
+    <article class="review">
+      <header>
+        <strong>{{ review.user.username }}</strong>
+        <span class="stars" [attr.aria-label]="review.rating + ' out of 5 stars'">
+          {{ '★'.repeat(review.rating) }}{{ '☆'.repeat(5 - review.rating) }}
+        </span>
+        <small class="text-body-secondary">{{ review.updatedAt | date: 'mediumDate' }}</small>
+        @if (canDelete(review)) {
+          <button type="button" class="btn btn-link btn-sm text-danger" (click)="remove(review)">
+            Delete
+          </button>
+        }
+      </header>
+      @if (review.comment) {
+        <p>{{ review.comment }}</p>
+      }
+    </article>
+  } @empty {
+    <p class="empty">No review yet.</p>
+  }
+</section>

@@ -1,0 +1,47 @@
+.star-input {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.star-input legend {
+  float: left;
+  width: auto;
+  margin: 0 8px 0 0;
+  font-size: 1rem;
+}
+
+.star-input label {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #bbb;
+  cursor: pointer;
+}
+
+.star-input label.on,
+.stars {
+  color: #f5a623;
+}
+
+.star-input input:focus-visible + label {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.review {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 8px 0;
+}
+
+.review header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.review p {
+  margin: 4px 0 0;
+  white-space: pre-line;
+}

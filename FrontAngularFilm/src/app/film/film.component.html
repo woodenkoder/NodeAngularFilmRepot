@@ -23,8 +23,13 @@
             <strong>{{ film.title }}</strong>
             <span class="meta">
               {{ film.year }}
-              @if (film.tmdbRating) {
-                · ★ {{ film.tmdbRating | number: '1.1-1' }}
+              @if (film.ratingCount) {
+                ·
+                <span title="Average user rating"
+                  >★ {{ film.ratingAverage | number: '1.1-1' }}/5</span
+                >
+              } @else if (film.tmdbRating) {
+                · <span title="TMDB rating">★ {{ film.tmdbRating | number: '1.1-1' }}/10</span>
               }
             </span>
             <span class="genres">{{ film.genres.join(', ') }}</span>

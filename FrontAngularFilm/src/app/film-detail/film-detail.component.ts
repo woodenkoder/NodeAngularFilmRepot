@@ -7,12 +7,13 @@ import { FilmService } from '../film/film.service';
 import { AuthService } from '../auth/auth.service';
 import { ListName, ListsService } from '../lists/lists.service';
 import { Film } from '../film/film.model';
+import { FilmReviewsComponent } from '../reviews/film-reviews.component';
 
 @Component({
   selector: 'app-film-detail',
   templateUrl: './film-detail.component.html',
   styleUrls: ['./film-detail.component.css'],
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, FilmReviewsComponent],
 })
 export class FilmDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
@@ -31,14 +32,19 @@ export class FilmDetailComponent implements OnInit {
   notFound = signal(false);
 
   ngOnInit() {
+    this.loadFilm();
+    if (this.auth.token()) {
+      this.lists.load().subscribe();
+    }
+  }
+
+  /** Load the film, e.g. again after a review changed its average rating. */
+  loadFilm() {
     const id = this.route.snapshot.paramMap.get('id') ?? '';
     this.filmService.get(id).subscribe({
       next: (film) => this.film.set(film),
       error: () => this.notFound.set(true),
     });
-    if (this.auth.token()) {
-      this.lists.load().subscribe();
-    }
   }
 
   toggle(list: ListName, film: Film) {
