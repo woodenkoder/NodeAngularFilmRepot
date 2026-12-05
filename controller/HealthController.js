@@ -6,12 +6,10 @@ const router = express.Router();
 
 router.get('/', (req, res) => {
   const connected = mongoose.connection.readyState === mongoose.ConnectionStates.connected;
-  res
-    .status(connected ? 200 : 503)
-    .json({
-      status: connected ? 'ok' : 'error',
-      database: connected ? 'connected' : 'disconnected',
-    });
+  res.status(connected ? 200 : 503).json({
+    status: connected ? 'ok' : 'error',
+    database: connected ? 'connected' : 'disconnected',
+  });
 });
 
 module.exports = router;
