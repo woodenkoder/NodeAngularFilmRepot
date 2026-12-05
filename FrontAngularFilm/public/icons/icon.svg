@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed background: the glyph stays in the central safe zone of maskable icons. -->
+  <rect width="512" height="512" fill="#005cbb"/>
+  <g transform="translate(256 256)">
+    <!-- Film frame with sprocket holes -->
+    <rect x="-150" y="-110" width="300" height="220" rx="18" fill="#ffffff"/>
+    <rect x="-112" y="-80" width="224" height="160" rx="8" fill="#005cbb"/>
+    <g fill="#005cbb">
+      <rect x="-138" y="-96" width="16" height="22" rx="4"/>
+      <rect x="-138" y="-46" width="16" height="22" rx="4"/>
+      <rect x="-138" y="4" width="16" height="22" rx="4"/>
+      <rect x="-138" y="54" width="16" height="22" rx="4"/>
+      <rect x="122" y="-96" width="16" height="22" rx="4"/>
+      <rect x="122" y="-46" width="16" height="22" rx="4"/>
+      <rect x="122" y="4" width="16" height="22" rx="4"/>
+      <rect x="122" y="54" width="16" height="22" rx="4"/>
+    </g>
+    <!-- Star -->
+    <path fill="#ffc107" d="M0,-58 L16,-18 L58,-16 L25,10 L36,52 L0,28 L-36,52 L-25,10 L-58,-16 L-16,-18 Z"/>
+  </g>
+</svg>

@@ -5,7 +5,9 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FilmService } from './film.service';
+import { LanguageService } from '../i18n/language.service';
 import { Film, FilmQuery, FilmSort, Page } from './film.model';
 
 export const DEFAULT_PAGE_SIZE = 24;
@@ -50,19 +52,15 @@ export function paramsFromQuery(query: FilmQuery): Params {
   selector: 'app-film',
   templateUrl: './film.component.html',
   styleUrls: ['./film.component.css'],
-  imports: [RouterLink, DecimalPipe, FormsModule, MatPaginator],
+  imports: [RouterLink, DecimalPipe, FormsModule, MatPaginator, TranslatePipe],
 })
 export class FilmComponent {
   private filmService = inject(FilmService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  readonly sorts: { value: FilmSort; label: string }[] = [
-    { value: 'title', label: 'Title' },
-    { value: 'year', label: 'Newest' },
-    { value: 'rating', label: 'Best rated' },
-    { value: 'added', label: 'Recently added' },
-  ];
+  readonly language = inject(LanguageService);
+  readonly sorts = SORTS;
   readonly ratings = [4, 3, 2, 1];
   readonly pageSizes = [12, 24, 48, 96];
 

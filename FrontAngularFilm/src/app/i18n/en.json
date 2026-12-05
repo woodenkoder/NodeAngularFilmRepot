@@ -1,0 +1,164 @@
+{
+  "app": {
+    "name": "NodeAngularFilm"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Error",
+    "success": "Success",
+    "unexpectedError": "Oops, something went wrong.",
+    "search": "Search",
+    "delete": "Delete",
+    "minutes": "{{count}} min"
+  },
+  "nav": {
+    "menu": "Menu",
+    "toggleMenu": "Open or close the menu",
+    "films": "Films",
+    "myLists": "My lists",
+    "filmSettings": "Film settings",
+    "userSettings": "User settings",
+    "logout": "Log out",
+    "register": "Register",
+    "login": "Login",
+    "loggedOut": "You have been logged out."
+  },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "footer": {
+    "tmdb": "Film data and images from <a href=\"https://www.themoviedb.org/\" target=\"_blank\" rel=\"noopener\">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB."
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "registerTitle": "Register",
+    "username": "Username",
+    "password": "Password",
+    "name": "Name",
+    "firstname": "First name",
+    "email": "Email",
+    "signIn": "Sign in",
+    "register": "Register",
+    "noAccount": "No account yet?",
+    "usernameRequired": "The username is required.",
+    "passwordRequired": "The password is required.",
+    "passwordTooShort": "The password must contain at least {{count}} characters.",
+    "nameRequired": "The name is required.",
+    "firstnameRequired": "The first name is required.",
+    "emailRequired": "The email is required.",
+    "emailInvalid": "This email address is not valid.",
+    "welcome": "Welcome back, {{username}}!",
+    "loggedIn": "Logged in",
+    "registered": "You have been registered with success.",
+    "loginFailed": "Could not log in.",
+    "registerFailed": "Could not register."
+  },
+  "films": {
+    "title": "Films",
+    "searchPlaceholder": "Title…",
+    "genre": "Genre",
+    "allGenres": "All genres",
+    "year": "Year",
+    "rating": "Rating",
+    "anyRating": "Any rating",
+    "minRating": "★ {{rating}} and more",
+    "sortBy": "Sort by",
+    "sort": {
+      "title": "Title",
+      "year": "Newest",
+      "rating": "Best rated",
+      "added": "Recently added"
+    },
+    "clearFilters": "Clear filters",
+    "loadError": "The films could not be loaded.",
+    "noMatch": "No film matches these filters.",
+    "emptyCatalogue": "The catalogue is empty. An admin can import films from this page:",
+    "countOne": "1 film",
+    "countMany": "{{count}} films",
+    "poster": "Poster of {{title}}",
+    "userRating": "Average user rating",
+    "tmdbRating": "TMDB rating",
+    "pages": "Select a page of films"
+  },
+  "detail": {
+    "back": "← Back to the films",
+    "notFound": "This film does not exist.",
+    "ratingFromOne": "from 1 rating",
+    "ratingFromMany": "from {{count}} ratings",
+    "notRated": "Not rated yet",
+    "tmdbVotes": "★ {{rating}}/10 on TMDB ({{count}} votes)",
+    "director": "Director:",
+    "synopsis": "Synopsis",
+    "cast": "Cast",
+    "as": "as {{character}}",
+    "listError": "Could not update the list.",
+    "lists": {
+      "watchlist": {
+        "add": "+ Watchlist",
+        "remove": "✓ In my watchlist"
+      },
+      "favorites": {
+        "add": "♡ Favorite",
+        "remove": "♥ Favorite"
+      },
+      "watched": {
+        "add": "Mark as watched",
+        "remove": "✓ Watched"
+      }
+    }
+  },
+  "lists": {
+    "title": "My lists",
+    "watchlist": "Watchlist",
+    "favorites": "Favorites",
+    "watched": "Already watched",
+    "empty": "No film yet. Add films from their page."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "yourRating": "Your rating",
+    "rate": "Rate this film",
+    "star": "{{count}} star",
+    "stars": "{{count}} stars",
+    "outOf5": "{{rating}} out of 5 stars",
+    "comment": "Comment (optional)",
+    "update": "Update my review",
+    "publish": "Publish my review",
+    "logIn": "Log in to rate this film and write a review.",
+    "none": "No review yet.",
+    "saved": "Your review has been saved.",
+    "deleted": "The review has been deleted."
+  },
+  "settings": {
+    "title": "Film settings",
+    "import": "Import a film from TMDB",
+    "filmTitle": "Title",
+    "yearOptional": "Year (optional)",
+    "inCatalogue": "In the catalogue",
+    "importButton": "Import",
+    "catalogue": "Catalogue ({{count}})",
+    "searchCatalogue": "Search the catalogue",
+    "searchCataloguePlaceholder": "Search the catalogue…",
+    "noFilm": "No film yet.",
+    "pages": "Select a page of the catalogue",
+    "notFoundOnTmdb": "No film found on TMDB.",
+    "imported": "Film imported",
+    "importedMessage": "\"{{title}}\" is in the catalogue.",
+    "removed": "\"{{title}}\" was removed."
+  },
+  "userSettings": {
+    "placeholder": "User settings are coming soon."
+  },
+  "paginator": {
+    "itemsPerPage": "Items per page:",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "firstPage": "First page",
+    "lastPage": "Last page",
+    "range": "{{start}} – {{end}} of {{length}}"
+  }
+}

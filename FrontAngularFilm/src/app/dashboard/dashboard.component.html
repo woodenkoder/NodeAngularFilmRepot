@@ -7,40 +7,81 @@
     [mode]="(isHandset$ | async) ? 'over' : 'side'"
     [opened]="(isHandset$ | async) === false"
   >
-    <mat-toolbar color="primary">Menu</mat-toolbar>
-    <mat-nav-list>
-      <a mat-list-item routerLink="/film" routerLinkActive="active">Films</a>
+    <mat-toolbar>{{ 'nav.menu' | translate }}</mat-toolbar>
+    <mat-nav-list (click)="drawer.mode === 'over' && drawer.close()">
+      <a mat-list-item routerLink="/film" routerLinkActive="active">{{
+        'nav.films' | translate
+      }}</a>
       @if (auth.loggedIn()) {
-        <a mat-list-item routerLink="/dashboard" routerLinkActive="active">My lists</a>
+        <a mat-list-item routerLink="/dashboard" routerLinkActive="active">{{
+          'nav.myLists' | translate
+        }}</a>
         @if (auth.isAdmin()) {
-          <a mat-list-item routerLink="/film-settings" routerLinkActive="active">Film settings</a>
-          <a mat-list-item routerLink="/user-settings" routerLinkActive="active">User settings</a>
+          <a mat-list-item routerLink="/film-settings" routerLinkActive="active">{{
+            'nav.filmSettings' | translate
+          }}</a>
+          <a mat-list-item routerLink="/user-settings" routerLinkActive="active">{{
+            'nav.userSettings' | translate
+          }}</a>
         }
-        <button mat-list-item type="button" (click)="logout()">Log out</button>
+        <button mat-list-item type="button" (click)="logout()">
+          {{ 'nav.logout' | translate }}
+        </button>
       } @else {
-        <a mat-list-item routerLink="/register" routerLinkActive="active">Register</a>
-        <a mat-list-item routerLink="/login" routerLinkActive="active">Login</a>
+        <a mat-list-item routerLink="/register" routerLinkActive="active">{{
+          'nav.register' | translate
+        }}</a>
+        <a mat-list-item routerLink="/login" routerLinkActive="active">{{
+          'nav.login' | translate
+        }}</a>
       }
     </mat-nav-list>
   </mat-sidenav>
   <mat-sidenav-content>
-    <mat-toolbar color="primary">
+    <mat-toolbar class="app-toolbar">
       @if (isHandset$ | async) {
-        <button type="button" aria-label="Toggle sidenav" mat-icon-button (click)="drawer.toggle()">
-          <mat-icon aria-label="Side nav toggle icon">menu</mat-icon>
+        <button
+          type="button"
+          mat-icon-button
+          [attr.aria-label]="'nav.toggleMenu' | translate"
+          (click)="drawer.toggle()"
+        >
+          <mat-icon aria-hidden="true">menu</mat-icon>
         </button>
       }
-      <span>NodeAngularFilm</span>
+      <span class="app-name">{{ 'app.name' | translate }}</span>
       <span class="spacer"></span>
       @if (auth.user(); as user) {
         <span class="username">{{ user.username }}</span>
       }
+      <label class="visually-hidden" for="language">{{ 'language.label' | translate }}</label>
+      <select
+        id="language"
+        class="language-select"
+        [value]="language.current()"
+        (change)="language.use($any($event.target).value)"
+      >
+        @for (lang of language.languages; track lang.code) {
+          <option [value]="lang.code" [selected]="lang.code === language.current()">
+            {{ lang.code.toUpperCase() }}
+          </option>
+        }
+      </select>
+      @let dark = theme.theme() === 'dark';
+      <button
+        type="button"
+        mat-icon-button
+        class="theme-toggle"
+        [attr.aria-label]="(dark ? 'theme.toLight' : 'theme.toDark') | translate"
+        [attr.title]="(dark ? 'theme.toLight' : 'theme.toDark') | translate"
+        (click)="theme.toggle()"
+      >
+        <mat-icon aria-hidden="true">{{ dark ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
     </mat-toolbar>
-    <router-outlet></router-outlet>
-    <footer class="tmdb-attribution">
-      Film data and images from
-      <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product
-      uses the TMDB API but is not endorsed or certified by TMDB.
-    </footer>
+    <main>
+      <router-outlet></router-outlet>
+    </main>
+    <footer class="tmdb-attribution" [innerHTML]="'footer.tmdb' | translate"></footer>
   </mat-sidenav-content>
 </mat-sidenav-container>

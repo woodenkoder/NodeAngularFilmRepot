@@ -8,9 +8,10 @@
 
 .sidenav .mat-toolbar {
   background: inherit;
+  color: inherit;
 }
 
-.mat-toolbar.mat-primary {
+.app-toolbar {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -32,4 +33,43 @@
 
 .mat-mdc-nav-list .active {
   font-weight: 600;
+}
+
+.app-toolbar {
+  gap: 8px;
+}
+
+.app-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.language-select {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 0.85em;
+}
+
+.language-select option {
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface);
+}
+
+@media (max-width: 599.98px) {
+  .username {
+    display: none;
+  }
+
+  .tmdb-attribution {
+    padding: 16px;
+  }
+}
+
+.app-toolbar .mat-mdc-icon-button {
+  color: inherit;
 }

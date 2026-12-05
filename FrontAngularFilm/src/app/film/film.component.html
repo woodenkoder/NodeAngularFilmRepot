@@ -1,21 +1,21 @@
 <div class="pad-10">
-  <h1 class="h3">Films</h1>
+  <h1 class="h3">{{ 'films.title' | translate }}</h1>
 
   <form class="filters" role="search" (submit)="$event.preventDefault()">
     <div class="filter-search">
-      <label class="form-label" for="film-search">Search</label>
+      <label class="form-label" for="film-search">{{ 'common.search' | translate }}</label>
       <input
         id="film-search"
         name="q"
         class="form-control"
         type="search"
-        placeholder="Title…"
+        [placeholder]="'films.searchPlaceholder' | translate"
         [ngModel]="searchText"
         (ngModelChange)="onSearch($event)"
       />
     </div>
     <div>
-      <label class="form-label" for="film-genre">Genre</label>
+      <label class="form-label" for="film-genre">{{ 'films.genre' | translate }}</label>
       <select
         id="film-genre"
         name="genre"
@@ -23,14 +23,14 @@
         [ngModel]="query().genre ?? ''"
         (ngModelChange)="update({ genre: $event })"
       >
-        <option value="">All genres</option>
+        <option value="">{{ 'films.allGenres' | translate }}</option>
         @for (genre of genres(); track genre) {
           <option [value]="genre">{{ genre }}</option>
         }
       </select>
     </div>
     <div class="filter-year">
-      <label class="form-label" for="film-year">Year</label>
+      <label class="form-label" for="film-year">{{ 'films.year' | translate }}</label>
       <input
         id="film-year"
         name="year"
@@ -43,7 +43,7 @@
       />
     </div>
     <div>
-      <label class="form-label" for="film-rating">Rating</label>
+      <label class="form-label" for="film-rating">{{ 'films.rating' | translate }}</label>
       <select
         id="film-rating"
         name="minRating"
@@ -51,14 +51,14 @@
         [ngModel]="query().minRating ?? 0"
         (ngModelChange)="update({ minRating: +$event || undefined })"
       >
-        <option [ngValue]="0">Any rating</option>
+        <option [ngValue]="0">{{ 'films.anyRating' | translate }}</option>
         @for (rating of ratings; track rating) {
-          <option [ngValue]="rating">★ {{ rating }} and more</option>
+          <option [ngValue]="rating">{{ 'films.minRating' | translate: { rating } }}</option>
         }
       </select>
     </div>
     <div>
-      <label class="form-label" for="film-sort">Sort by</label>
+      <label class="form-label" for="film-sort">{{ 'films.sortBy' | translate }}</label>
       <select
         id="film-sort"
         name="sort"
@@ -66,39 +66,46 @@
         [ngModel]="query().sort"
         (ngModelChange)="update({ sort: $event })"
       >
-        @for (sort of sorts; track sort.value) {
-          <option [ngValue]="sort.value">{{ sort.label }}</option>
+        @for (sort of sorts; track sort) {
+          <option [ngValue]="sort">{{ 'films.sort.' + sort | translate }}</option>
         }
       </select>
     </div>
     @if (filtered) {
       <button type="button" class="btn btn-outline-secondary" (click)="reset()">
-        Clear filters
+        {{ 'films.clearFilters' | translate }}
       </button>
     }
   </form>
 
   @if (error()) {
-    <div class="alert alert-danger">The films could not be loaded.</div>
+    <div class="alert alert-danger">{{ 'films.loadError' | translate }}</div>
   } @else if (page(); as page) {
     @if (page.total === 0) {
       @if (filtered) {
-        <p class="empty">No film matches these filters.</p>
+        <p class="empty">{{ 'films.noMatch' | translate }}</p>
       } @else {
         <p class="empty">
-          The catalogue is empty. An admin can import films from the
-          <a routerLink="/film-settings">Film settings</a> page.
+          {{ 'films.emptyCatalogue' | translate }}
+          <a routerLink="/film-settings">{{ 'nav.filmSettings' | translate }}</a>
         </p>
       }
     } @else {
       <p class="result-count text-body-secondary" aria-live="polite">
-        {{ page.total }} {{ page.total === 1 ? 'film' : 'films' }}
+        {{
+          (page.total === 1 ? 'films.countOne' : 'films.countMany')
+            | translate: { count: page.total }
+        }}
       </p>
       <div class="film-grid" [class.loading]="loading()">
         @for (film of page.items; track film._id) {
           <a class="film-card" [routerLink]="['/film', film._id]">
             @if (film.posterUrl) {
-              <img [src]="film.posterUrl" [alt]="'Poster of ' + film.title" loading="lazy" />
+              <img
+                [src]="film.posterUrl"
+                [alt]="'films.poster' | translate: { title: film.title }"
+                loading="lazy"
+              />
             } @else {
               <div class="no-poster">{{ film.title }}</div>
             }
@@ -108,11 +115,14 @@
                 {{ film.year }}
                 @if (film.ratingCount) {
                   ·
-                  <span title="Average user rating"
-                    >★ {{ film.ratingAverage | number: '1.1-1' }}/5</span
+                  <span [title]="'films.userRating' | translate"
+                    >★ {{ film.ratingAverage | number: '1.1-1' : language.current() }}/5</span
                   >
                 } @else if (film.tmdbRating) {
-                  · <span title="TMDB rating">★ {{ film.tmdbRating | number: '1.1-1' }}/10</span>
+                  ·
+                  <span [title]="'films.tmdbRating' | translate"
+                    >★ {{ film.tmdbRating | number: '1.1-1' : language.current() }}/10</span
+                  >
                 }
               </span>
               <span class="genres">{{ film.genres.join(', ') }}</span>
@@ -126,10 +136,10 @@
         [pageSize]="page.pageSize"
         [pageSizeOptions]="pageSizes"
         (page)="onPage($event)"
-        aria-label="Select a page of films"
+        [attr.aria-label]="'films.pages' | translate"
       />
     }
   } @else if (loading()) {
-    <p>Loading…</p>
+    <p>{{ 'common.loading' | translate }}</p>
   }
 </div>

@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DashboardComponent } from './dashboard.component';
 import { AuthService } from '../auth/auth.service';
+import { ThemeService } from '../theme/theme.service';
+import { LanguageService } from '../i18n/language.service';
 import { testProviders } from '../../testing/test-providers';
 
 describe('DashboardComponent', () => {
@@ -52,5 +54,37 @@ describe('DashboardComponent', () => {
 
     expect(auth.loggedIn()).toBeFalse();
     expect(links()).toContain('Login');
+  });
+
+  it('toggles the theme from the toolbar', () => {
+    localStorage.setItem('filmrepo.theme', 'light');
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      '.theme-toggle',
+    ) as HTMLButtonElement;
+    expect(button.getAttribute('aria-label')).toBe('Switch to dark mode');
+
+    button.click();
+    fixture.detectChanges();
+
+    expect(TestBed.inject(ThemeService).theme()).toBe('dark');
+    expect(button.getAttribute('aria-label')).toBe('Switch to light mode');
+    localStorage.clear();
+    document.documentElement.classList.remove('theme-dark', 'theme-light');
+  });
+
+  it('switches the language from the toolbar', () => {
+    fixture.detectChanges();
+    const language = TestBed.inject(LanguageService);
+    const use = spyOn(language, 'use').and.resolveTo();
+    const select = (fixture.nativeElement as HTMLElement).querySelector(
+      '#language',
+    ) as HTMLSelectElement;
+
+    expect(Array.from(select.options).map((option) => option.value)).toEqual(['en', 'fr']);
+    select.value = 'fr';
+    select.dispatchEvent(new Event('change'));
+
+    expect(use).toHaveBeenCalledWith('fr');
   });
 });

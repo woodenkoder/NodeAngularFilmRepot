@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { ToastrService } from 'ngx-toastr';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FilmService } from '../film/film.service';
 import { Film, Page, TmdbResult } from '../film/film.model';
 
@@ -11,11 +12,12 @@ import { Film, Page, TmdbResult } from '../film/film.model';
   selector: 'app-film-settings',
   templateUrl: './film-settings.component.html',
   styleUrls: ['./film-settings.component.css'],
-  imports: [FormsModule, RouterLink, MatPaginator],
+  imports: [FormsModule, RouterLink, MatPaginator, TranslatePipe],
 })
 export class FilmSettingsComponent implements OnInit {
   private filmService = inject(FilmService);
   private toastr = inject(ToastrService);
+  private translate = inject(TranslateService);
 
   query = '';
   year: number | null = null;
@@ -41,7 +43,7 @@ export class FilmSettingsComponent implements OnInit {
         this.results.set(results);
         this.searching.set(false);
         if (results.length === 0) {
-          this.toastr.info('No film found on TMDB.');
+          this.toastr.info(this.translate.instant('settings.notFoundOnTmdb'));
         }
       },
       error: (err: HttpErrorResponse) => {
@@ -54,7 +56,10 @@ export class FilmSettingsComponent implements OnInit {
   importFilm(result: TmdbResult) {
     this.filmService.import({ tmdbId: result.tmdbId }).subscribe({
       next: (film) => {
-        this.toastr.success(`"${film.title}" is in the catalogue.`, 'Film imported');
+        this.toastr.success(
+          this.translate.instant('settings.importedMessage', { title: film.title }),
+          this.translate.instant('settings.imported'),
+        );
         this.setFilmId(result.tmdbId, film._id);
         this.loadFilms();
       },
@@ -65,7 +70,7 @@ export class FilmSettingsComponent implements OnInit {
   deleteFilm(film: Film) {
     this.filmService.delete(film._id).subscribe({
       next: () => {
-        this.toastr.success(`"${film.title}" was removed.`);
+        this.toastr.success(this.translate.instant('settings.removed', { title: film.title }));
         this.setFilmId(film.tmdbId, null);
         this.loadFilms();
       },
@@ -102,6 +107,9 @@ export class FilmSettingsComponent implements OnInit {
   }
 
   private showError(err: HttpErrorResponse) {
-    this.toastr.error(err.error?.errorMessage ?? 'Oops, something went wrong.', 'Error');
+    this.toastr.error(
+      err.error?.errorMessage ?? this.translate.instant('common.unexpectedError'),
+      this.translate.instant('common.error'),
+    );
   }
 }
