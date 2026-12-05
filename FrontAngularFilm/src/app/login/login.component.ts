@@ -1,24 +1,36 @@
-import { Component, inject } from '@angular/core';
-import { Login } from '../login/login.interface';
-import { LoginService } from '../login/login.service';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ConfirmationPopoverModule } from 'angular-confirmation-popover';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Router, RouterLink } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { AuthService } from '../auth/auth.service';
+import { Credentials } from '../auth/auth.model';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
-  imports: [FormsModule, ConfirmationPopoverModule],
+  imports: [FormsModule, RouterLink],
 })
 export class LoginComponent {
-  private loginService = inject(LoginService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private toastr = inject(ToastrService);
 
-  login: Login = {
-    username: '',
-    password: '',
-  };
+  login: Credentials = { username: '', password: '' };
+  submitting = signal(false);
 
-  getUser(data: Login) {
-    this.loginService.getUser(data);
+  submit() {
+    this.submitting.set(true);
+    this.auth.login(this.login).subscribe({
+      next: ({ user }) => {
+        this.toastr.success(`Welcome back, ${user.username}!`, 'Logged in');
+        this.router.navigateByUrl('/film');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.submitting.set(false);
+        this.toastr.error(err.error?.errorMessage ?? 'Could not log in.', 'Error');
+      },
+    });
   }
 }

@@ -19,20 +19,19 @@ _Screenshots coming soon._
 
 What the code does today:
 
-- **User registration** with form validation (required fields, e-mail pattern) and a check that the username is not already taken.
-- **Password hashing** with bcrypt before users are stored in MongoDB.
-- **Login / logout** with a server-side session (`express-session` cookie).
-- **Login status** endpoint used by the front end to show or hide menu entries.
-- **Role check**: a protected route only returns `Authorized` for admin users (`role: 1`).
+- **User accounts**: registration (unique username, password of at least 8 characters), login and logout. Passwords are hashed with bcrypt.
+- **JWT authentication**: the API returns a signed JSON Web Token at login; the front end keeps it in `localStorage`, sends it in the `Authorization: Bearer` header and restores the session when the page is reloaded.
+- **Roles**: regular users (`role: 0`) and admins (`role: 1`). Admin pages and routes are protected on both sides (Angular route guards and API middleware).
+- **Personal lists**: each logged-in user can add films to a **watchlist**, **favorites** and **watched** list from the film detail page, and see them on the "My lists" page.
 - **Film catalogue**: a grid of films (poster, year, genres, TMDB rating) and a detail page with the synopsis, genres, director, cast and runtime.
 - **Import from TMDB** (admins): search [The Movie Database](https://www.themoviedb.org/) by title and optional year, then import a film with its poster, synopsis, genres, main cast and rating. A film is never imported twice. Admins can also delete films.
-- **Angular Material layout**: responsive side navigation. The user dashboard and user settings pages are still placeholders.
+- **Angular Material layout**: responsive side navigation. The user settings page is still a placeholder.
 
 ## Tech stack
 
 | Layer     | Technologies                                                                                                      |
 | --------- | ----------------------------------------------------------------------------------------------------------------- |
-| Back end  | Node.js, Express 5, Mongoose 8, bcrypt, express-session, cors                                                     |
+| Back end  | Node.js, Express 5, Mongoose 8, bcrypt, jsonwebtoken, cors                                                        |
 | Database  | MongoDB                                                                                                           |
 | Front end | Angular 21 (standalone components), Angular Material 21, Bootstrap 5, ngx-toastr                                  |
 | Tooling   | ESLint, angular-eslint, Prettier, Jest, Supertest, mongodb-memory-server, Karma + Jasmine, Docker, GitHub Actions |
@@ -69,8 +68,9 @@ The back end reads its configuration from environment variables (loaded from `.e
 | `NODE_ENV`                                                                     | `development`                               | `development`, `test` or `production`                                              |
 | `PORT`                                                                         | `8000`                                      | Port of the Express API                                                            |
 | `MONGODB_URI`                                                                  | `mongodb://localhost:27017/NodeAngularFilm` | MongoDB connection string                                                          |
-| `SESSION_SECRET`                                                               | insecure value in development               | Secret used to sign the session cookie. **Required in production.**                |
-| `CORS_ORIGIN`                                                                  | `http://localhost:4200`                     | Origin allowed to call the API with credentials                                    |
+| `JWT_SECRET`                                                                   | insecure value in development               | Secret used to sign the JWT access tokens. **Required in production.**             |
+| `JWT_EXPIRES_IN`                                                               | `7d`                                        | Lifetime of a token, e.g. `7d` or `12h`                                            |
+| `CORS_ORIGIN`                                                                  | `http://localhost:4200`                     | Origin allowed to call the API (CORS)                                              |
 | `APP_URL`                                                                      | `http://localhost:4200`                     | Public URL of the front end, used in e-mail links                                  |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | —                                           | SMTP settings for outgoing e-mails (the mail helper is not wired to any route yet) |
 | `TMDB_API_TOKEN`                                                               | —                                           | TMDB **API Read Access Token** (preferred). Needed to search and import films.     |
@@ -100,7 +100,7 @@ use NodeAngularFilm
 db.users.updateOne({ username: 'alice' }, { $set: { role: 1 } })
 ```
 
-The user must log in again for the new role to be taken into account.
+The role is stored in the token: the user must log out and log in again for the new role to be taken into account.
 
 ## Running the project
 
@@ -129,7 +129,7 @@ The Angular dev server proxies every `/api` request to `http://localhost:8000` (
 `docker-compose.yml` starts MongoDB and the API in one command:
 
 ```bash
-cp .env.example .env   # set SESSION_SECRET in .env
+cp .env.example .env   # set JWT_SECRET in .env
 docker compose up --build
 ```
 
@@ -160,14 +160,14 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 ├── config.js               # Configuration read from environment variables
 ├── db.js                   # MongoDB connection helpers (Mongoose)
 ├── controller/
-│   ├── UserController.js     # Registration route
-│   ├── SessionController.js  # Login, logout, session and role check routes
+│   ├── AuthController.js     # Registration, login and current user routes
+│   ├── ListController.js     # Watchlist, favorites and watched lists
 │   ├── FilmController.js     # Film catalogue and TMDB import routes
 │   └── sendMail.js           # E-mail helper (not used yet)
 ├── middleware/
-│   └── auth.js               # requireLogin / requireAdmin
+│   └── auth.js               # JWT signing and checks (authenticate, requireLogin, requireAdmin)
 ├── model/
-│   ├── user-model.js         # User schema (bcrypt password hashing)
+│   ├── user-model.js         # User schema (bcrypt password hashing, personal lists)
 │   └── film-model.js         # Film schema
 ├── services/
 │   └── tmdb.js               # TMDB API client
@@ -177,43 +177,51 @@ The API tests start an in-memory MongoDB with [mongodb-memory-server](https://gi
 │       ├── main.ts           # Bootstraps the standalone AppComponent
 │       ├── testing/          # Shared providers for unit tests
 │       └── app/
-│           ├── app.config.ts   # Application providers (router, HTTP, toastr)
-│           ├── app.routes.ts   # Routes
+│           ├── app.config.ts   # Application providers (router, HTTP + JWT interceptor, toastr)
+│           ├── app.routes.ts   # Routes and guards
+│           ├── auth/           # Auth service, JWT interceptor, route guards
+│           ├── lists/          # Personal lists service
 │           ├── dashboard/      # Layout with side navigation
-│           ├── register/       # Registration form and service
-│           ├── login/          # Login form and service
-│           ├── session/        # Session service (role check)
+│           ├── register/       # Registration form
+│           ├── login/          # Login form
+│           ├── user-dashboard/ # "My lists" page
 │           ├── film/           # Film catalogue, film model and service
 │           ├── film-detail/    # Film detail page
 │           ├── film-settings/  # Admin page: TMDB import and deletion
-│           └── user-settings/, user-dashboard/  # Placeholder pages
+│           └── user-settings/  # Placeholder page
 ├── Dockerfile
 └── docker-compose.yml
 ```
 
 ## API
 
-Base URL: `http://localhost:8000`. Request and response bodies are JSON. Sessions use a cookie: send requests with credentials.
+Base URL: `http://localhost:8000`. Request and response bodies are JSON.
 
-| Method   | Route                           | Auth    | Description                                                                                                                                                                                                        |
-| -------- | ------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `POST`   | `/api/registers`                | —       | Create a user. Body: `username`, `password`, `name`, `firstname`, `email`. `201` `{ username }`, `401` if the username is taken, `400` if invalid.                                                                 |
-| `POST`   | `/api/login`                    | —       | Log in. Body: `username`, `password`. `200` `{ user, role }`, `401` if the credentials are wrong.                                                                                                                  |
-| `GET`    | `/api/login`                    | —       | Login status: `{ loggedIn: true \| false }`.                                                                                                                                                                       |
-| `POST`   | `/api/logout`                   | —       | Destroy the session. `200` `{}`.                                                                                                                                                                                   |
-| `GET`    | `/api/balance`                  | Session | Role check: `200` `{ success: "Authorized" }` for admins (`role: 1`), `403` otherwise.                                                                                                                             |
-| `GET`    | `/api/films`                    | —       | List the films, sorted by title.                                                                                                                                                                                   |
-| `GET`    | `/api/films/:id`                | —       | Get one film. `404` if it does not exist.                                                                                                                                                                          |
-| `GET`    | `/api/tmdb/search?query=&year=` | Admin   | Search TMDB. Returns `[{ tmdbId, title, originalTitle, releaseDate, overview, posterUrl, tmdbRating }]`.                                                                                                           |
-| `POST`   | `/api/films/import`             | Admin   | Import a film. Body: `{ tmdbId }`, or `{ title, year? }` to import the first TMDB result. `201` with the new film, `200` if it was already imported, `404` if TMDB finds nothing, `503` if TMDB is not configured. |
-| `DELETE` | `/api/films/:id`                | Admin   | Delete a film. `204`.                                                                                                                                                                                              |
+Routes marked **User** or **Admin** need a token: send `Authorization: Bearer <token>`, with the token returned by `/api/auth/register` or `/api/auth/login`. Without a valid token they answer `401`; **Admin** routes answer `403` to regular users.
+
+| Method   | Route                           | Auth  | Description                                                                                                                                                                                                        |
+| -------- | ------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST`   | `/api/auth/register`            | —     | Create a user and log in. Body: `username`, `password` (8+ characters), optional `name`, `firstname`, `email`. `201` `{ token, user }`, `409` if the username is taken, `400` if invalid.                          |
+| `POST`   | `/api/auth/login`               | —     | Log in. Body: `username`, `password`. `200` `{ token, user }`, `401` if the credentials are wrong.                                                                                                                 |
+| `GET`    | `/api/auth/me`                  | User  | The current user.                                                                                                                                                                                                  |
+| `GET`    | `/api/me/lists`                 | User  | The user's lists, with their films: `{ watchlist: [film], favorites: [film], watched: [film] }`.                                                                                                                   |
+| `PUT`    | `/api/me/lists/:list/:filmId`   | User  | Add a film to `watchlist`, `favorites` or `watched`. `200` `{ list, filmIds }`, `400` for an unknown list, `404` for an unknown film.                                                                              |
+| `DELETE` | `/api/me/lists/:list/:filmId`   | User  | Remove a film from a list. Same responses as `PUT`.                                                                                                                                                                |
+| `GET`    | `/api/films`                    | —     | List the films, sorted by title.                                                                                                                                                                                   |
+| `GET`    | `/api/films/:id`                | —     | Get one film. `404` if it does not exist.                                                                                                                                                                          |
+| `GET`    | `/api/tmdb/search?query=&year=` | Admin | Search TMDB. Returns `[{ tmdbId, title, originalTitle, releaseDate, overview, posterUrl, tmdbRating }]`.                                                                                                           |
+| `POST`   | `/api/films/import`             | Admin | Import a film. Body: `{ tmdbId }`, or `{ title, year? }` to import the first TMDB result. `201` with the new film, `200` if it was already imported, `404` if TMDB finds nothing, `503` if TMDB is not configured. |
+| `DELETE` | `/api/films/:id`                | Admin | Delete a film (it is also removed from every user's lists). `204`.                                                                                                                                                 |
 
 Example:
 
 ```bash
-curl -X POST http://localhost:8000/api/registers \
+# Register, keep the token, then add a film to the watchlist
+TOKEN=$(curl -s -X POST http://localhost:8000/api/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"username":"alice","password":"secret","name":"Liddell","firstname":"Alice","email":"alice@example.com"}'
+  -d '{"username":"alice","password":"correct-horse"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+
+curl -X PUT http://localhost:8000/api/me/lists/watchlist/<filmId> -H "Authorization: Bearer $TOKEN"
 ```
 
 ## Contributing

@@ -1,5 +1,5 @@
 process.env.NODE_ENV = 'test';
-process.env.SESSION_SECRET = 'test-secret';
+process.env.JWT_SECRET = 'test-secret';
 process.env.TMDB_API_TOKEN = 'test-tmdb-token';
 
 const { MongoMemoryServer } = require('mongodb-memory-server');
@@ -47,3 +47,20 @@ function mockTmdb(routes) {
 }
 
 module.exports = { useTestDatabase, mockTmdb };
+
+/**
+ * Create a user and return it with an "Authorization" header value for it.
+ */
+async function createUser({ username = 'user', role = 0 } = {}) {
+  const User = require('../model/user-model');
+  const { signToken } = require('../middleware/auth');
+  const user = await User.create({
+    username,
+    password: 'password',
+    email: `${username}@example.com`,
+    role,
+  });
+  return { user, auth: `Bearer ${signToken(user)}` };
+}
+
+module.exports.createUser = createUser;

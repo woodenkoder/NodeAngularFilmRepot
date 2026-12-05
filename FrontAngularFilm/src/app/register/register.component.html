@@ -1,6 +1,6 @@
 <div class="form-horizontal pad-10">
-  <br />
-  <form #ajoutUserForm="ngForm">
+  <h1 class="h3">Register</h1>
+  <form #ajoutUserForm="ngForm" (ngSubmit)="submit()">
     <div class="col-md-6 mb-3">
       <label class="form-label" for="username">Username</label>
       <div class="col-md-12 no-padding">
@@ -32,11 +32,16 @@
           class="form-control"
           placeholder=""
           type="password"
+          autocomplete="new-password"
+          [minlength]="minPasswordLength"
           required
         />
         @if (password.errors && (password.dirty || password.touched)) {
           <div class="alert alert-danger">
             <div [hidden]="!password.errors.required">Password is required !</div>
+            <div [hidden]="!password.errors.minlength">
+              The password must contain at least {{ minPasswordLength }} characters.
+            </div>
           </div>
         }
       </div>
@@ -106,16 +111,11 @@
 
     <div class="pad-10">
       <button
-        mwlConfirmationPopover
-        [popoverTitle]="'Confirmation'"
-        [popoverMessage]="'Are you sure?'"
-        placement="top"
-        (confirm)="createUser(register)"
         type="submit"
-        class="btn btn-save btn-primary"
-        [disabled]="!ajoutUserForm.valid"
+        class="btn btn-primary"
+        [disabled]="!ajoutUserForm.valid || submitting()"
       >
-        <span class="glyphicon glyphicon-floppy-disk"></span> Sauvegarder
+        Register
       </button>
     </div>
   </form>

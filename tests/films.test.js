@@ -1,8 +1,7 @@
-const { useTestDatabase, mockTmdb } = require('./helpers');
+const { useTestDatabase, mockTmdb, createUser } = require('./helpers');
 const request = require('supertest');
 const app = require('../app');
 const config = require('../config');
-const User = require('../model/user-model');
 const Film = require('../model/film-model');
 const tmdb = require('../services/tmdb');
 const searchInception = require('./fixtures/tmdb-search-inception.json');
@@ -14,12 +13,13 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+/**
+ * Return a supertest-like client whose requests carry the token of a new user.
+ */
 async function loginAs(role) {
-  const username = role === 1 ? 'admin' : 'user';
-  await User.create({ username, password: 'password', email: `${username}@example.com`, role });
-  const agent = request.agent(app);
-  await agent.post('/api/login').send({ username, password: 'password' }).expect(200);
-  return agent;
+  const { auth } = await createUser({ username: role === 1 ? 'admin' : 'user', role });
+  const withAuth = (method) => (url) => request(app)[method](url).set('Authorization', auth);
+  return { get: withAuth('get'), post: withAuth('post'), delete: withAuth('delete') };
 }
 
 describe('TMDB client', () => {
@@ -111,7 +111,9 @@ describe('GET /api/tmdb/search', () => {
 
 describe('POST /api/films/import', () => {
   it('is reserved to admins', async () => {
-    await request(app).post('/api/films/import').send({ title: 'Inception' }).expect(403);
+    await request(app).post('/api/films/import').send({ title: 'Inception' }).expect(401);
+    const user = await loginAs(0);
+    await user.post('/api/films/import').send({ title: 'Inception' }).expect(403);
   });
 
   it('imports the first TMDB result for a title', async () => {
@@ -185,7 +187,7 @@ describe('films catalogue', () => {
   it('lets an admin delete a film', async () => {
     const film = await Film.findOne({ tmdbId: 1 });
 
-    await request(app).delete(`/api/films/${film.id}`).expect(403);
+    await request(app).delete(`/api/films/${film.id}`).expect(401);
     const agent = await loginAs(1);
     await agent.delete(`/api/films/${film.id}`).expect(204);
 

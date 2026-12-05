@@ -1,25 +1,19 @@
 const express = require('express');
 const cors = require('cors');
-const session = require('express-session');
 const config = require('./config');
-const UserController = require('./controller/UserController');
-const SessionController = require('./controller/SessionController');
+const { authenticate } = require('./middleware/auth');
+const AuthController = require('./controller/AuthController');
+const ListController = require('./controller/ListController');
 const FilmController = require('./controller/FilmController');
 
 const app = express();
 
-app.use(cors({ origin: config.corsOrigin, credentials: true }));
+app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json());
-app.use(
-  session({
-    secret: config.sessionSecret,
-    resave: false,
-    saveUninitialized: false,
-  }),
-);
+app.use(authenticate);
 
-app.use('/api/registers', UserController);
-app.use('/api', SessionController);
+app.use('/api/auth', AuthController);
+app.use('/api/me', ListController);
 app.use('/api', FilmController);
 
 module.exports = app;

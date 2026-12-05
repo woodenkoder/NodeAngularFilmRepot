@@ -1,26 +1,48 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { Router } from '@angular/router';
+import { LoginComponent } from './login.component';
 import { testProviders } from '../../testing/test-providers';
 
-import { LoginComponent } from './login.component';
-
 describe('LoginComponent', () => {
-  let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
+  let httpMock: HttpTestingController;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [LoginComponent],
       providers: testProviders,
     }).compileComponents();
-  }));
-
-  beforeEach(() => {
+    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(LoginComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => localStorage.clear());
+
+  it('logs in and goes to the films', () => {
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigateByUrl');
+    fixture.componentInstance.login = { username: 'alice', password: 'password' };
+
+    fixture.componentInstance.submit();
+    httpMock
+      .expectOne('/api/auth/login')
+      .flush({ token: 'jwt', user: { _id: '1', username: 'alice', role: 0 } });
+
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/film');
+  });
+
+  it('stays on the page when the credentials are wrong', () => {
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigateByUrl');
+
+    fixture.componentInstance.submit();
+    httpMock
+      .expectOne('/api/auth/login')
+      .flush({ errorMessage: 'Invalid' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.submitting()).toBeFalse();
   });
 });

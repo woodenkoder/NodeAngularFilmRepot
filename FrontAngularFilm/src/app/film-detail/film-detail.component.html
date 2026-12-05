@@ -36,6 +36,23 @@
             >
           }
         </p>
+        @if (auth.token()) {
+          <div class="list-buttons mb-3">
+            @for (button of listButtons; track button.list) {
+              @let inList = lists.contains(button.list, film._id);
+              <button
+                type="button"
+                class="btn btn-sm"
+                [class.btn-primary]="inList"
+                [class.btn-outline-primary]="!inList"
+                [attr.aria-pressed]="inList"
+                (click)="toggle(button.list, film)"
+              >
+                {{ inList ? button.remove : button.add }}
+              </button>
+            }
+          </div>
+        }
         @if (film.genres.length) {
           <p>
             @for (genre of film.genres; track genre) {

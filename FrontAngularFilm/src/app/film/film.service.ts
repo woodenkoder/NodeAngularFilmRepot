@@ -20,14 +20,14 @@ export class FilmService {
     if (year) {
       params = params.set('year', year);
     }
-    return this.http.get<TmdbResult[]>('/api/tmdb/search', { params, withCredentials: true });
+    return this.http.get<TmdbResult[]>('/api/tmdb/search', { params });
   }
 
   import(request: ImportFilmRequest): Observable<Film> {
-    return this.http.post<Film>('/api/films/import', request, { withCredentials: true });
+    return this.http.post<Film>('/api/films/import', request);
   }
 
   delete(id: string): Observable<void> {
-    return this.http.delete<void>(`/api/films/${id}`, { withCredentials: true });
+    return this.http.delete<void>(`/api/films/${id}`);
   }
 }
