@@ -70,7 +70,7 @@ const appRoutes: Routes = [
     MatCardModule,
     MatMenuModule,
     HttpClientModule,
-    RouterModule.forRoot(appRoutes, { relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot(appRoutes, {}),
     ToastrModule.forRoot(),
     FormsModule,
     ConfirmationPopoverModule.forRoot({
