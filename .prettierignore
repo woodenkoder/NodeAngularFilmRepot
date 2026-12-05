@@ -1,4 +1,7 @@
 node_modules/
 coverage/
 package-lock.json
-FrontAngularFilm/
+FrontAngularFilm/dist/
+FrontAngularFilm/.angular/
+FrontAngularFilm/coverage/
+FrontAngularFilm/src/favicon.ico
