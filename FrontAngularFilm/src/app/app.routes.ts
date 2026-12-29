@@ -6,6 +6,7 @@ import { UserSettingsComponent } from './user-settings/user-settings.component';
 import { FilmSettingsComponent } from './film-settings/film-settings.component';
 import { FilmComponent } from './film/film.component';
 import { FilmDetailComponent } from './film-detail/film-detail.component';
+import { NotFoundComponent } from './not-found/not-found.component';
 import { adminGuard, authGuard } from './auth/auth.guards';
 
 export const routes: Routes = [
@@ -17,4 +18,5 @@ export const routes: Routes = [
   { path: 'film', component: FilmComponent },
   { path: 'film/:id', component: FilmDetailComponent },
   { path: '', pathMatch: 'full', redirectTo: 'film' },
+  { path: '**', component: NotFoundComponent },
 ];

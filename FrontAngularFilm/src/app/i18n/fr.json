@@ -11,6 +11,11 @@
     "delete": "Supprimer",
     "minutes": "{{count}} min"
   },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "La page que vous recherchez n’existe pas.",
+    "backToFilms": "Retour aux films"
+  },
   "nav": {
     "menu": "Menu",
     "toggleMenu": "Ouvrir ou fermer le menu",

@@ -11,6 +11,11 @@
     "delete": "Delete",
     "minutes": "{{count}} min"
   },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you are looking for does not exist.",
+    "backToFilms": "Back to films"
+  },
   "nav": {
     "menu": "Menu",
     "toggleMenu": "Open or close the menu",
