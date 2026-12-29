@@ -81,6 +81,26 @@ describe('FilmSettingsComponent', () => {
     req.flush(pageOf([inception]));
   });
 
+  it('deletes a film only after confirmation', () => {
+    const confirm = spyOn(window, 'confirm').and.returnValue(true);
+    component.deleteFilm(inception);
+
+    expect(confirm).toHaveBeenCalledWith(
+      'Remove "Inception" and all its reviews? This cannot be undone.',
+    );
+    const req = httpMock.expectOne(`/api/films/${inception._id}`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null);
+    expectCatalogue().flush(pageOf([]));
+  });
+
+  it('sends no request when deleting a film is cancelled', () => {
+    const confirm = spyOn(window, 'confirm').and.returnValue(false);
+    component.deleteFilm(inception);
+    expect(confirm).toHaveBeenCalled();
+    httpMock.expectNone(`/api/films/${inception._id}`);
+  });
+
   it('does not search with an empty title', () => {
     component.query = '   ';
     component.search();

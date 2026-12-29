@@ -69,6 +69,9 @@ export class FilmReviewsComponent implements OnInit {
   }
 
   remove(review: Review) {
+    if (!window.confirm(this.translate.instant('reviews.confirmDelete'))) {
+      return;
+    }
     this.reviewService.delete(this.filmId(), review._id).subscribe({
       next: () => {
         this.toastr.success(this.translate.instant('reviews.deleted'));

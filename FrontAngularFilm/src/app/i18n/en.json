@@ -131,7 +131,8 @@
     "logIn": "Log in to rate this film and write a review.",
     "none": "No review yet.",
     "saved": "Your review has been saved.",
-    "deleted": "The review has been deleted."
+    "deleted": "The review has been deleted.",
+    "confirmDelete": "Delete this review? This cannot be undone."
   },
   "settings": {
     "title": "Film settings",
@@ -148,7 +149,8 @@
     "notFoundOnTmdb": "No film found on TMDB.",
     "imported": "Film imported",
     "importedMessage": "\"{{title}}\" is in the catalogue.",
-    "removed": "\"{{title}}\" was removed."
+    "removed": "\"{{title}}\" was removed.",
+    "confirmRemove": "Remove \"{{title}}\" and all its reviews? This cannot be undone."
   },
   "userSettings": {
     "placeholder": "User settings are coming soon."

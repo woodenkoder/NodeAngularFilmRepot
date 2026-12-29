@@ -110,11 +110,24 @@ describe('FilmReviewsComponent', () => {
     const deleteButtons = element.querySelectorAll<HTMLButtonElement>('.review .btn-link');
     expect(deleteButtons.length).toBe(1);
 
+    const confirm = spyOn(window, 'confirm').and.returnValue(true);
     deleteButtons[0].click();
+    expect(confirm).toHaveBeenCalledWith('Delete this review? This cannot be undone.');
     const req = httpMock.expectOne('/api/films/f1/reviews/r1');
     expect(req.request.method).toBe('DELETE');
     req.flush(null);
     httpMock.expectOne('/api/films/f1/reviews').flush([bobReview]);
+  });
+
+  it('sends no request when deleting a review is cancelled', () => {
+    logIn(alice);
+    const fixture = create([aliceReview]);
+    const confirm = spyOn(window, 'confirm').and.returnValue(false);
+
+    fixture.componentInstance.remove(aliceReview);
+
+    expect(confirm).toHaveBeenCalled();
+    httpMock.expectNone('/api/films/f1/reviews/r1');
   });
 
   it('lets an admin delete any review', () => {

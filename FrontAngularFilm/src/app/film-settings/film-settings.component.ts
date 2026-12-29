@@ -68,6 +68,10 @@ export class FilmSettingsComponent implements OnInit {
   }
 
   deleteFilm(film: Film) {
+    const message = this.translate.instant('settings.confirmRemove', { title: film.title });
+    if (!window.confirm(message)) {
+      return;
+    }
     this.filmService.delete(film._id).subscribe({
       next: () => {
         this.toastr.success(this.translate.instant('settings.removed', { title: film.title }));

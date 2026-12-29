@@ -131,7 +131,8 @@
     "logIn": "Connectez-vous pour noter ce film et écrire un avis.",
     "none": "Aucun avis pour l’instant.",
     "saved": "Votre avis a été enregistré.",
-    "deleted": "L’avis a été supprimé."
+    "deleted": "L’avis a été supprimé.",
+    "confirmDelete": "Supprimer cet avis ? Cette action est irréversible."
   },
   "settings": {
     "title": "Gestion des films",
@@ -148,7 +149,8 @@
     "notFoundOnTmdb": "Aucun film trouvé sur TMDB.",
     "imported": "Film importé",
     "importedMessage": "« {{title}} » est dans le catalogue.",
-    "removed": "« {{title}} » a été supprimé."
+    "removed": "« {{title}} » a été supprimé.",
+    "confirmRemove": "Supprimer « {{title}} » et tous ses avis ? Cette action est irréversible."
   },
   "userSettings": {
     "placeholder": "La gestion des utilisateurs arrive bientôt."
